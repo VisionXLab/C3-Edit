@@ -1,0 +1,1 @@
+{explicit_text} Keep everything else in the image exactly unchanged.

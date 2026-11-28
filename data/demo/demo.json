@@ -1,0 +1,473 @@
+[
+  {
+    "id": 1,
+    "mapping_id": "d444b0459c570b21",
+    "img_path": "images/001_easy.jpg",
+    "source": "docci",
+    "difficulty_score": 1.5,
+    "difficulty_level": "easy",
+    "scene_level": "easy",
+    "operations_num": 1,
+    "constraints_num": 1,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Replace",
+          "atomic_instruction": "Replace the bottom pinkish pearl on the left earring with a fully transparent glass sphere containing a tiny floating gold star.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Has the bottom pinkish pearl on the left earring been replaced by a fully transparent glass sphere that contains a tiny floating gold star?"
+        }
+      ],
+      "final_instruction": "Replace the bottom pinkish pearl on the left earring with a fully transparent glass sphere containing a tiny floating gold star."
+    },
+    "final_instruction": "Replace the bottom pinkish pearl on the left earring with a fully transparent glass sphere containing a tiny floating gold star.",
+    "check_question": [
+      "Has the bottom pinkish pearl on the left earring been replaced by a fully transparent glass sphere that contains a tiny floating gold star?"
+    ],
+    "source_mask": "source_masks/001_easy_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 3,
+    "mapping_id": "89b2c9f9f4b6495f",
+    "img_path": "images/003_easy.png",
+    "source": "opengpt4o",
+    "difficulty_score": 1.5,
+    "difficulty_level": "easy",
+    "scene_level": "easy",
+    "operations_num": 1,
+    "constraints_num": 1,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Text Modification",
+          "atomic_instruction": "Replace the word 'ENTER' with 'HESITATE', styling the new text to exactly match the texture and color of the star located in the bottom right corner.",
+          "constraint_types": [
+            "context"
+          ],
+          "check_question": "Was the word 'ENTER' replaced with 'HESITATE' while adopting the exact stippled texture and light blue color of the bottom right star?"
+        }
+      ],
+      "final_instruction": "Replace the word 'ENTER' with 'HESITATE', styling the new text to exactly match the texture and color of the star located in the bottom right corner."
+    },
+    "final_instruction": "Replace the word 'ENTER' with 'HESITATE', styling the new text to exactly match the texture and color of the star located in the bottom right corner.",
+    "check_question": [
+      "Was the word 'ENTER' replaced with 'HESITATE' while adopting the exact stippled texture and light blue color of the bottom right star?"
+    ],
+    "source_mask": "source_masks/003_easy_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 187,
+    "mapping_id": "fb64b08eefcf04f4",
+    "img_path": "images/187_medium.jpg",
+    "source": "openimages",
+    "difficulty_score": 6.0,
+    "difficulty_level": "medium",
+    "scene_level": "easy",
+    "operations_num": 3,
+    "constraints_num": 6,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Color Change",
+          "atomic_instruction": "Change the red vertical stripe to glowing neon cyan while keeping the white text intact.",
+          "constraint_types": [
+            "attribute",
+            "exclusion"
+          ],
+          "check_question": "Is the vertical stripe now glowing neon cyan while the white text remains intact?"
+        },
+        {
+          "operation_type": "Material Change",
+          "atomic_instruction": "Change the silver vertical cooling fins to brushed rose gold.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Are the vertical cooling fins now made of brushed rose gold?"
+        },
+        {
+          "operation_type": "Add",
+          "atomic_instruction": "Add three glowing purple LED strips horizontally across the clear speaker window.",
+          "constraint_types": [
+            "quantity",
+            "attribute",
+            "spatial"
+          ],
+          "check_question": "Are there three glowing purple LED strips added horizontally across the clear speaker window?"
+        }
+      ],
+      "final_instruction": "Change the red vertical stripe to glowing neon cyan while keeping the white text intact, Change the silver vertical cooling fins to brushed rose gold, and Add three glowing purple LED strips horizontally across the clear speaker window."
+    },
+    "final_instruction": "Change the red vertical stripe to glowing neon cyan while keeping the white text intact, Change the silver vertical cooling fins to brushed rose gold, and Add three glowing purple LED strips horizontally across the clear speaker window.",
+    "check_question": [
+      "Is the vertical stripe now glowing neon cyan while the white text remains intact?",
+      "Are the vertical cooling fins now made of brushed rose gold?",
+      "Are there three glowing purple LED strips added horizontally across the clear speaker window?"
+    ],
+    "source_mask": "source_masks/187_medium_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 189,
+    "mapping_id": "479ca01c2273c206",
+    "img_path": "images/189_medium.jpg",
+    "source": "docci",
+    "difficulty_score": 6.0,
+    "difficulty_level": "medium",
+    "scene_level": "medium",
+    "operations_num": 3,
+    "constraints_num": 2,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Action Change",
+          "atomic_instruction": "Make the puppy stand on its hind legs.",
+          "constraint_types": [
+            "none"
+          ],
+          "check_question": "Is the puppy standing on its hind legs?"
+        },
+        {
+          "operation_type": "Replace",
+          "atomic_instruction": "Replace the red leash with a thick, glowing neon-green chain.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Has the original red leash been replaced by a thick, glowing neon-green chain?"
+        },
+        {
+          "operation_type": "Material Change",
+          "atomic_instruction": "Change the material of the large wooden table leg on the right to rough, moss-covered stone.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Has the material of the large table leg on the right side of the image been changed to rough, moss-covered stone?"
+        }
+      ],
+      "final_instruction": "Make the puppy stand on its hind legs, Replace the red leash with a thick, glowing neon-green chain, and Change the material of the large wooden table leg on the right to rough, moss-covered stone."
+    },
+    "final_instruction": "Make the puppy stand on its hind legs, Replace the red leash with a thick, glowing neon-green chain, and Change the material of the large wooden table leg on the right to rough, moss-covered stone.",
+    "check_question": [
+      "Is the puppy standing on its hind legs?",
+      "Has the original red leash been replaced by a thick, glowing neon-green chain?",
+      "Has the material of the large table leg on the right side of the image been changed to rough, moss-covered stone?"
+    ],
+    "source_mask": "source_masks/189_medium_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 659,
+    "mapping_id": "055f49685487b361",
+    "img_path": "images/659_hard.jpg",
+    "source": "sa1b",
+    "difficulty_score": 15.0,
+    "difficulty_level": "hard",
+    "scene_level": "hard",
+    "operations_num": 4,
+    "constraints_num": 7,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Replace",
+          "atomic_instruction": "Replace the fishing lure with a glowing neon blue USB drive.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Was the fishing lure replaced with a glowing neon blue USB drive?"
+        },
+        {
+          "operation_type": "Material Change",
+          "atomic_instruction": "Change the fish to metallic chrome while keeping its red fins unchanged.",
+          "constraint_types": [
+            "attribute",
+            "exclusion"
+          ],
+          "check_question": "Was the fish changed to metallic chrome while its red fins remained unchanged?"
+        },
+        {
+          "operation_type": "Add",
+          "atomic_instruction": "Add exactly two wires connecting the fish's mouth to the USB drive, matching the exact color of the fish's fins.",
+          "constraint_types": [
+            "quantity",
+            "spatial",
+            "context"
+          ],
+          "check_question": "Were exactly two wires added connecting the fish's mouth to the USB drive, and do they match the red color of the fins?"
+        },
+        {
+          "operation_type": "Background Change",
+          "atomic_instruction": "Change the background of dry grass to a dark, oily steel grate.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Was the background changed from dry grass to a dark, oily steel grate?"
+        }
+      ],
+      "final_instruction": "Replace the fishing lure with a glowing neon blue USB drive, change the fish to metallic chrome while keeping its red fins unchanged, add exactly two wires connecting the fish's mouth to the USB drive, matching the exact color of the fish's fins, and change the background of dry grass to a dark, oily steel grate."
+    },
+    "final_instruction": "Replace the fishing lure with a glowing neon blue USB drive, change the fish to metallic chrome while keeping its red fins unchanged, add exactly two wires connecting the fish's mouth to the USB drive, matching the exact color of the fish's fins, and change the background of dry grass to a dark, oily steel grate.",
+    "check_question": [
+      "Was the fishing lure replaced with a glowing neon blue USB drive?",
+      "Was the fish changed to metallic chrome while its red fins remained unchanged?",
+      "Were exactly two wires added connecting the fish's mouth to the USB drive, and do they match the red color of the fins?",
+      "Was the background changed from dry grass to a dark, oily steel grate?"
+    ],
+    "source_mask": "source_masks/659_hard_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 693,
+    "mapping_id": "1a90159fcb5f2570",
+    "img_path": "images/693_hard.png",
+    "source": "sharegpt4o",
+    "difficulty_score": 15.75,
+    "difficulty_level": "hard",
+    "scene_level": "medium",
+    "operations_num": 6,
+    "constraints_num": 9,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Replace",
+          "atomic_instruction": "Replace the man with a bronze statue while keeping his original pose.",
+          "constraint_types": [
+            "attribute",
+            "exclusion"
+          ],
+          "check_question": "Was the man replaced with a bronze statue while keeping his original pose?"
+        },
+        {
+          "operation_type": "Tone Change",
+          "atomic_instruction": "Shift the overall lighting tone to a deep magenta sunset.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Was the overall lighting tone shifted to a deep magenta sunset?"
+        },
+        {
+          "operation_type": "Texture Change",
+          "atomic_instruction": "Change the grass texture to cracked desert mud.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Was the grass texture changed to cracked desert mud?"
+        },
+        {
+          "operation_type": "Color Change",
+          "atomic_instruction": "Change the red flowers to neon blue.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Were the red flowers changed to neon blue?"
+        },
+        {
+          "operation_type": "Add",
+          "atomic_instruction": "Add three glowing orbs orbiting the statue's head.",
+          "constraint_types": [
+            "quantity",
+            "spatial",
+            "attribute"
+          ],
+          "check_question": "Were three glowing orbs added orbiting the statue's head?"
+        },
+        {
+          "operation_type": "Rotation Change",
+          "atomic_instruction": "Rotate the cast shadow 45 degrees clockwise.",
+          "constraint_types": [
+            "spatial"
+          ],
+          "check_question": "Was the cast shadow rotated 45 degrees clockwise?"
+        }
+      ],
+      "final_instruction": "Replace the man with a bronze statue while keeping his original pose, shift the overall lighting tone to a deep magenta sunset, change the grass texture to cracked desert mud, change the red flowers to neon blue, add three glowing orbs orbiting the statue's head, and rotate the cast shadow 45 degrees clockwise."
+    },
+    "final_instruction": "Replace the man with a bronze statue while keeping his original pose, shift the overall lighting tone to a deep magenta sunset, change the grass texture to cracked desert mud, change the red flowers to neon blue, add three glowing orbs orbiting the statue's head, and rotate the cast shadow 45 degrees clockwise.",
+    "check_question": [
+      "Was the man replaced with a bronze statue while keeping his original pose?",
+      "Was the overall lighting tone shifted to a deep magenta sunset?",
+      "Was the grass texture changed to cracked desert mud?",
+      "Were the red flowers changed to neon blue?",
+      "Were three glowing orbs added orbiting the statue's head?",
+      "Was the cast shadow rotated 45 degrees clockwise?"
+    ],
+    "source_mask": "source_masks/693_hard_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 1016,
+    "mapping_id": "f694ef721b602d0d",
+    "img_path": "images/1016_extreme.jpg",
+    "source": "sa1b",
+    "difficulty_score": 23.0,
+    "difficulty_level": "extreme",
+    "scene_level": "hard",
+    "operations_num": 7,
+    "constraints_num": 9,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Remove",
+          "atomic_instruction": "Remove the man in the blue shirt walking in the background on the far left.",
+          "constraint_types": [
+            "none"
+          ],
+          "check_question": "Has the man in the blue shirt walking in the background on the far left been completely removed from the image?"
+        },
+        {
+          "operation_type": "Replace",
+          "atomic_instruction": "Replace the red bag hanging on the tree branch on the right with a glowing neon-purple paper lantern.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Is there a glowing neon-purple paper lantern hanging on the tree branch on the right instead of a red bag?"
+        },
+        {
+          "operation_type": "Add",
+          "atomic_instruction": "Add exactly three monarch butterflies resting on the left side of the central woman's gold headdress.",
+          "constraint_types": [
+            "quantity",
+            "attribute",
+            "spatial"
+          ],
+          "check_question": "Are there exactly three monarch butterflies resting on the left side of the central woman's gold headdress?"
+        },
+        {
+          "operation_type": "Material Change",
+          "atomic_instruction": "Change the central woman's dress to shiny black latex while keeping its original gold embroidery completely intact.",
+          "constraint_types": [
+            "attribute",
+            "exclusion"
+          ],
+          "check_question": "Is the central woman's dress made of shiny black latex while still retaining all of its original gold embroidery?"
+        },
+        {
+          "operation_type": "Texture Change",
+          "atomic_instruction": "Change the smooth surface of the silver bowl held at the bottom to a heavily hammered texture.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Does the silver bowl held at the bottom of the frame have a heavily hammered texture rather than a smooth surface?"
+        },
+        {
+          "operation_type": "Color Change",
+          "atomic_instruction": "Change the color of the teal top worn by the woman on the right to match the color of paper lantern hanging on the tree branch.",
+          "constraint_types": [
+            "context"
+          ],
+          "check_question": "Is the top worn by the smiling woman on the right neon purple?"
+        },
+        {
+          "operation_type": "Action Change",
+          "atomic_instruction": "Change the hand gesture of the woman on the right from a peace sign to a Vulcan salute.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Is the woman on the right making a Vulcan salute instead of a peace sign?"
+        }
+      ],
+      "final_instruction": "Remove the man in the blue shirt walking in the background on the far left, Replace the red bag hanging on the tree branch on the right with a glowing neon-purple paper lantern, Add exactly three monarch butterflies resting on the left side of the central woman's gold headdress, Change the central woman's dress to shiny black latex while keeping its original gold embroidery completely intact, Change the smooth surface of the silver bowl held at the bottom to a heavily hammered texture, Change the color of the teal top worn by the woman on the right to match the color of paper lantern hanging on the tree branch, and Change the hand gesture of the woman on the right from a peace sign to a Vulcan salute."
+    },
+    "final_instruction": "Remove the man in the blue shirt walking in the background on the far left, Replace the red bag hanging on the tree branch on the right with a glowing neon-purple paper lantern, Add exactly three monarch butterflies resting on the left side of the central woman's gold headdress, Change the central woman's dress to shiny black latex while keeping its original gold embroidery completely intact, Change the smooth surface of the silver bowl held at the bottom to a heavily hammered texture, Change the color of the teal top worn by the woman on the right to match the color of paper lantern hanging on the tree branch, and Change the hand gesture of the woman on the right from a peace sign to a Vulcan salute.",
+    "check_question": [
+      "Has the man in the blue shirt walking in the background on the far left been completely removed from the image?",
+      "Is there a glowing neon-purple paper lantern hanging on the tree branch on the right instead of a red bag?",
+      "Are there exactly three monarch butterflies resting on the left side of the central woman's gold headdress?",
+      "Is the central woman's dress made of shiny black latex while still retaining all of its original gold embroidery?",
+      "Does the silver bowl held at the bottom of the frame have a heavily hammered texture rather than a smooth surface?",
+      "Is the top worn by the smiling woman on the right neon purple?",
+      "Is the woman on the right making a Vulcan salute instead of a peace sign?"
+    ],
+    "source_mask": "source_masks/1016_extreme_source_mask.png",
+    "force_full_image_mask": false
+  },
+  {
+    "id": 1017,
+    "mapping_id": "24f6604a65edcc40",
+    "img_path": "images/1017_extreme.jpg",
+    "source": "docci",
+    "difficulty_score": 23.0,
+    "difficulty_level": "extreme",
+    "scene_level": "hard",
+    "operations_num": 7,
+    "constraints_num": 9,
+    "parsed_output": {
+      "edit_plan": [
+        {
+          "operation_type": "Color Change",
+          "atomic_instruction": "Change the blue sky to a deep, apocalyptic crimson red.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Is the sky colored a deep, apocalyptic crimson red?"
+        },
+        {
+          "operation_type": "Replace",
+          "atomic_instruction": "Replace the dark gothic skyscraper on the right with a glowing neon-pink lighthouse.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Is there a glowing neon-pink lighthouse in the exact location where the dark gothic skyscraper used to be?"
+        },
+        {
+          "operation_type": "Material Change",
+          "atomic_instruction": "Convert the central building to reflective gold while keeping its original glass windows completely intact and unchanged.",
+          "constraint_types": [
+            "attribute",
+            "exclusion"
+          ],
+          "check_question": "Is the central building made of reflective gold while its original windows remain visually unchanged?"
+        },
+        {
+          "operation_type": "Size Change",
+          "atomic_instruction": "Enlarge the clock face on the tower to triple its original size.",
+          "constraint_types": [
+            "none"
+          ],
+          "check_question": "Has the clock face on the tower been enlarged to triple its original size?"
+        },
+        {
+          "operation_type": "Texture Change",
+          "atomic_instruction": "Change the smooth glass texture of the modern building on the far right to a rough, moss-covered stone surface.",
+          "constraint_types": [
+            "attribute"
+          ],
+          "check_question": "Does the building on the far right have a rough, moss-covered stone texture instead of its original smooth glass?"
+        },
+        {
+          "operation_type": "Move",
+          "atomic_instruction": "Move the cluster of autumn trees from the left riverbank to the top of the bridge on the right.",
+          "constraint_types": [
+            "spatial"
+          ],
+          "check_question": "Have the autumn trees been relocated from the left bank to sit on top of the bridge on the right?"
+        },
+        {
+          "operation_type": "Add",
+          "atomic_instruction": "Add exactly three vintage wooden pirate ships sailing on the river in the foreground.",
+          "constraint_types": [
+            "quantity",
+            "attribute",
+            "spatial"
+          ],
+          "check_question": "Are there exactly three vintage wooden pirate ships sailing on the river in the foreground?"
+        }
+      ],
+      "final_instruction": "Change the blue sky to a deep, apocalyptic crimson red, Replace the dark gothic skyscraper on the right with a glowing neon-pink lighthouse, Convert the central building to reflective gold while keeping its original glass windows completely intact and unchanged, Enlarge the clock face on the tower to triple its original size, Change the smooth glass texture of the modern building on the far right to a rough, moss-covered stone surface, Move the cluster of autumn trees from the left riverbank to the top of the bridge on the right, and Add exactly three vintage wooden pirate ships sailing on the river in the foreground."
+    },
+    "final_instruction": "Change the blue sky to a deep, apocalyptic crimson red, Replace the dark gothic skyscraper on the right with a glowing neon-pink lighthouse, Convert the central building to reflective gold while keeping its original glass windows completely intact and unchanged, Enlarge the clock face on the tower to triple its original size, Change the smooth glass texture of the modern building on the far right to a rough, moss-covered stone surface, Move the cluster of autumn trees from the left riverbank to the top of the bridge on the right, and Add exactly three vintage wooden pirate ships sailing on the river in the foreground.",
+    "check_question": [
+      "Is the sky colored a deep, apocalyptic crimson red?",
+      "Is there a glowing neon-pink lighthouse in the exact location where the dark gothic skyscraper used to be?",
+      "Is the central building made of reflective gold while its original windows remain visually unchanged?",
+      "Has the clock face on the tower been enlarged to triple its original size?",
+      "Does the building on the far right have a rough, moss-covered stone texture instead of its original smooth glass?",
+      "Have the autumn trees been relocated from the left bank to sit on top of the bridge on the right?",
+      "Are there exactly three vintage wooden pirate ships sailing on the river in the foreground?"
+    ],
+    "source_mask": "source_masks/1017_extreme_source_mask.png",
+    "force_full_image_mask": true
+  }
+]

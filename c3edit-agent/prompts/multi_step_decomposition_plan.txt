@@ -1,0 +1,68 @@
+You are preparing an image edit. You see the ORIGINAL image, the full edit instruction, and its list of edits.
+An image editing model will perform the edits. The result will then be checked for two things:
+(1) every edit is done, and (2) nothing that the edits do not ask to change has changed on or around the edited content.
+
+Edit instruction:
+{final_instruction}
+
+Edits:
+{SCOPED_EDIT_ITEMS}
+
+PART A. Preservation questions
+
+Image editing models often change more than requested on or around the content they edit. Typical cases:
+- the edited object's shape, outline, or structure changes when only its color, material, texture, or pattern was requested;
+- a person whose clothing or accessory is edited gets a different face, hair, apparent age, body, or pose;
+- other words, logos, or graphics on a sign change when only part of its text was requested to change;
+- the contents of an edited object, or things attached to or held by it, change
+  (e.g. the food in a bowl whose material is changed);
+- a moved, rotated, or resized object changes its appearance;
+- when a large region is edited (sky, background, ground, a whole wall or building) or the whole image is edited,
+  prominent things inside that region or scene (buildings, vehicles, people, signs) disappear, change identity, or move.
+
+Write yes/no questions that check whether such things are PRESERVED. Rules:
+1. Each question is about ONE specific thing that is clearly visible in the ORIGINAL image, identified by its
+   position and appearance. State its ORIGINAL state concretely inside the question, so that "Yes" means it is preserved.
+   Example: "Does the vase on the table still have its tall narrow shape with one curved handle?"
+2. Ask only about the edited objects themselves, things attached to or held by them, or prominent things inside a
+   large edited region. If an edit changes the whole image, you may ask about prominent things anywhere in the image.
+   Do not ask about things away from all edited content.
+3. Never ask about anything that an edit requires to change, and never ask whether an edit was done.
+   Never ask about counts, positions, or text that the edits specify.
+4. Do not ask about anything the instruction explicitly says to keep unchanged; that is checked separately.
+5. Do not ask about natural effects of the edits: shadows, reflections, lighting or color cast on nearby things,
+   things hidden behind an added or enlarged object, or the area revealed after something is removed or moved.
+6. If any edit changes the overall tone, lighting, color grading, time of day, or style of the image, do not ask about
+   colors or brightness anywhere; ask about identity, shape, structure, pose, layout, or text instead.
+7. Give each question a "severity", judged against the WHOLE image:
+   - "significant": the change would be clearly noticeable at normal viewing size AND would change the identity,
+     category, shape or structure, or pose of a prominent thing, the layout of the scene, the presence of a prominent
+     object, or the main text of a large sign;
+   - "minor": texture, fine detail, small or secondary text, a subtle color difference, or anything small in the whole image.
+8. Write 3 to 10 questions, at most 3 per edit. Prefer "significant" questions about the things most likely to be changed by mistake.
+9. For each question also give:
+   - "keep": a short neutral phrase stating what stays unchanged, e.g. "the vase keeps its tall narrow shape and one curved handle";
+   - "edit_id": the id of the edit whose content the question is about, or null for a question about a large region or the whole scene.
+
+PART B. Step plan
+
+The edits will also be executed in steps, one after another; each step edits the result of the previous step.
+Split the edit ids into steps. Rules:
+1. Every edit id appears in exactly one step.
+2. Edits on the same object, or on an object and something attached to it, go into the same step.
+3. If an edit refers to or depends on an object that another edit creates or changes, put that other edit in an
+   earlier step or in the same step.
+4. Edits that change the whole image (overall tone, lighting, color grading, time of day, artistic style, weather or
+   particles over the whole image) or that replace or change a whole large region (sky, entire background, ground,
+   floor, a whole wall) go into step 1, and then step 1 contains only such edits.
+5. Order the other edits: first replacing, removing, moving, rotating, or resizing objects; then adding objects;
+   then changes of color, material, texture, pattern, or text.
+6. Use at most 3 steps. Put at most 3 edits in one step, unless that would need more than 3 steps.
+7. Give each step a "kind":
+   - "whole_image_tone": the step contains only overall tone, lighting, color grading, or time-of-day edits;
+   - "whole_image_other": the step contains other whole-image edits or large-region edits from rule 4;
+   - "local": all other steps.
+
+Return ONLY a JSON object:
+{"preservation_questions": [{"qid": "p1", "edit_id": 3, "question": "...", "keep": "...", "severity": "significant"}],
+ "steps": [{"step": 1, "kind": "local", "edit_ids": [2, 5]}]}

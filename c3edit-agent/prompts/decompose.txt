@@ -1,0 +1,23 @@
+You are planning an image edit. You are given the ORIGINAL image and a complex editing instruction.
+
+Instruction:
+{final_instruction}
+
+Do the following:
+1. Split the instruction into its individual required edits. For each edit, copy the exact text span of the
+   instruction that describes it into "source_span" (verbatim, no paraphrase).
+2. For each edit, write "explicit_text": the same edit as one clear imperative sentence.
+   - If the edit asks to match an attribute (color, material, pattern, texture, style, etc.) of another object
+     in the ORIGINAL image, look at that object and state the attribute value explicitly, while keeping the
+     reference. Example: "Change the backpack to purple, the same color as the dress of the woman next to him."
+   - Do not add, drop, weaken, or change any requirement. Keep every count, position, size, text string,
+     and every part that must be kept unchanged.
+3. For each edit, write one or more yes/no "checks". All checks must be "Yes" if the edit is fully completed.
+   Each check must be verifiable by looking at the original and the edited image. State explicit values
+   (exact counts, colors, text strings, positions). A requirement to keep part of the edited object unchanged
+   gets its own check.
+4. Set "scope" to "global" if the edit changes the whole image (overall tone, lighting, color grading, or
+   artistic style). Otherwise set it to "local".
+
+Return ONLY a JSON object:
+{"edits": [{"id": 1, "source_span": "...", "explicit_text": "...", "scope": "local", "checks": ["..."]}]}

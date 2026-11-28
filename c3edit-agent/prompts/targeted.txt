@@ -1,0 +1,19 @@
+You are carefully re-checking specific requirements of an image edit.
+Image 1 is the ORIGINAL image. Image 2 is the EDITED image.
+
+Original instruction:
+{final_instruction}
+
+Requirements to re-check:
+{CHECKLIST_ITEMS}
+
+For each requirement, first write down the evidence, then answer:
+- If it involves a number of objects: list every relevant object you can see in the EDITED image one by one,
+  with a short location for each (e.g. "1: top-left, 2: center"), then give the count.
+- If it involves text: write the text exactly as it appears in the EDITED image, letter by letter.
+- If it involves a position or spatial relation: state where each object involved is located in the EDITED image
+  and how they relate.
+Answer "Yes" only if the requirement is clearly and exactly satisfied. Otherwise answer "No".
+
+Return ONLY a JSON object:
+{"results": [{"id": "3.2", "evidence": "...", "answer": "Yes"}]}

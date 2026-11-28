@@ -1,0 +1,26 @@
+You are analyzing an image edit. Image 1 is the ORIGINAL image. Image 2 is the EDITED image (aligned, same size).
+
+The edit instruction was decomposed into these edits:
+{EDIT_ITEMS}
+
+For EACH edit, decide its category:
+- "TONE_GLOBAL": changes only the overall color tone, lighting, time of day, or atmosphere color of the whole image,
+  without adding objects, particles, or new textures (e.g. "make it a night scene", "apply a magenta tone").
+- "GLOBAL_OTHER": any other whole-image change: changing the artistic style, replacing the entire background or sky,
+  adding weather or particles over the whole image (snow, rain, fog), or a whole-image texture change.
+- "ATTRIBUTE": changes an attribute of a specific object WITHOUT changing its outline: color, material, texture,
+  text content or font, facial expression, turning lights on, or a state change that keeps the same shape.
+- "GEOMETRIC": creates new content or changes shape or position: adding, removing, replacing, moving, resizing,
+  rotating, changing pose or action, a state change that changes the shape (e.g. a tree becoming leafless), or reshaping.
+
+For ATTRIBUTE and GEOMETRIC edits also give:
+- "target_boxes": the box(es) of the object(s) or region(s) affected by this edit in the ORIGINAL image
+  (for adding, give the place where the new object should appear; for moving, include the original location);
+- "result_boxes": the box(es) where the result of this edit appears in the EDITED image
+  (for moving or adding, the new location). Use [] if you cannot see the result.
+Cover only the objects that the edit is about. Do not include neighboring objects.
+Coordinates: [ymin, xmin, ymax, xmax], integers normalized to 0-1000, origin at top-left.
+For TONE_GLOBAL and GLOBAL_OTHER edits, use empty lists.
+
+Return ONLY a JSON object:
+{"edits": [{"id": "1", "category": "ATTRIBUTE", "target_boxes": [[...]], "result_boxes": [[...]]}]}

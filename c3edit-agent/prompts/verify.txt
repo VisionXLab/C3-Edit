@@ -1,0 +1,16 @@
+You are checking whether an edited image satisfies a list of requirements.
+Image 1 is the ORIGINAL image. Image 2 is the EDITED image.
+
+Original instruction:
+{final_instruction}
+
+Requirements:
+{CHECKLIST_ITEMS}
+
+For each requirement, answer "Yes" only if it is clearly satisfied in the EDITED image (compare with the
+ORIGINAL image when the requirement refers to a change or to keeping something unchanged).
+Answer "No" if it is missing, wrong, only partly done, or cannot be verified.
+Count objects one by one. Read text letter by letter.
+
+Return ONLY a JSON object:
+{"results": [{"id": "3.2", "answer": "Yes"}]}

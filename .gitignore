@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+venv/
+
+# Secrets & local overrides
+.env
+*.local.yaml
+*.local.yml
+
+# Weights, outputs & large downloaded dataset folders
+weights/
+outputs/
+results/
+data/images/
+data/source_masks/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

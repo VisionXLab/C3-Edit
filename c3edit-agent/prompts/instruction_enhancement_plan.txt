@@ -1,0 +1,27 @@
+You are planning an image edit. You see the ORIGINAL image and the edit instruction.
+
+Edit instruction:
+{final_instruction}
+
+The instruction has already been split into these edits:
+{EDIT_ITEMS}
+
+A checklist of things that are at risk of being changed by mistake was also prepared:
+{PRESERVATION_QUESTIONS}
+
+Task 1. Rewrite the edits as a new list for an image editing model:
+- Merge edits that act on the same object (or on an object and something attached to it) into ONE item that
+  describes the final state of that object. Example: "add a bird on the zebra's back" and "make the bird stand"
+  become "add a standing bird on the zebra's back".
+- If an edit refers to another object's color or appearance, write the concrete value instead of the reference.
+- If one edit depends on an object created or changed by another edit, put that other edit first.
+- Keep every requirement of every edit, including exact numbers, positions, text, and "keep ... unchanged" parts.
+  Do not add new requirements. Use neutral wording; do not add words like "must", "exactly" or "make sure"
+  unless they are already in the edit.
+
+Task 2. From the checklist, write up to 6 short statements describing things that must stay unchanged, each naming
+one specific thing and its original appearance, e.g. "the standing man on the left keeps his black jacket with
+white sleeve stripes". Do not include anything that the edits ask to change.
+
+Return ONLY a JSON object:
+{"p3_edits": ["...", "..."], "keep_list": ["...", "..."]}

@@ -1,0 +1,15 @@
+You are comparing two edited versions of the same image.
+Image 1 is the ORIGINAL image. Image 2 is CANDIDATE A. Image 3 is CANDIDATE B.
+
+Instruction:
+{final_instruction}
+
+Requirements:
+{CHECKLIST_ITEMS}
+
+Which candidate satisfies more of the requirements? Check counts, positions, colors and text carefully.
+If both satisfy the same requirements, prefer the candidate that changes less of the content the
+instruction does not ask to change.
+
+Return ONLY a JSON object:
+{"winner": "A", "reason": "one short sentence"}

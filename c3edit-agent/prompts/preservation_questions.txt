@@ -1,0 +1,29 @@
+You are preparing a preservation checklist for an image edit, BEFORE the edit is performed.
+You see the ORIGINAL image, the full edit instruction, and its list of edits.
+
+Edit instruction:
+{final_instruction}
+
+Edits:
+{EDIT_ITEMS}
+
+Image editing models often change things they were NOT asked to change, especially:
+- other objects of the same kind near an edited object (e.g. the instruction recolors one person's jacket,
+  but a neighbor's jacket also changes; one suitcase is replaced, but another suitcase also changes);
+- people near the edited area (their face, apparent age, hair, clothing, or pose);
+- text or signs near the edited area that the instruction does not ask to change;
+- parts of an edited object that the instruction does not mention (e.g. the contents of a bowl whose material changes).
+
+Write 3 to 8 yes/no questions that check whether such at-risk things are PRESERVED.
+Rules:
+- Each question must be about ONE specific thing that is clearly visible in the ORIGINAL image,
+  identified unambiguously by its position and appearance.
+- Describe its ORIGINAL state concretely inside the question, so that "Yes" means it is preserved.
+  Example: "Is the standing man on the left still wearing a black jacket with white stripes on the sleeves?"
+- Never ask about anything the instruction asks to change, and never ask whether a requested edit was done.
+- If the instruction changes the overall tone, lighting, or time of day, do NOT ask about colors or brightness;
+  ask about identity, shape, count, pose, or text instead.
+- Prefer the things that are most likely to be changed by mistake.
+
+Return ONLY a JSON object:
+{"questions": [{"q": "...", "entity": "short name of the thing", "risk_type": "same_category_neighbor | nearby_person | nearby_text | target_unmentioned_part"}]}

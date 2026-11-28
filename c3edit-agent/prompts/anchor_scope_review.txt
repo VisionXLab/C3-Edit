@@ -1,0 +1,34 @@
+You are given two images and an image-editing instruction.
+Image 1 is the original image. Image 2 is the edited result produced by an editing model.
+The two images have the same size and are spatially aligned.
+
+Instruction:
+{final_instruction}
+
+Task:
+Identify every image region that the instruction REQUIRES to change. For each required edit, return
+bounding boxes that cover:
+- the target's location in the original image (for removed, moved, replaced, resized, or modified objects), and
+- the target's location in the edited image (for added, moved, replaced, resized, or modified objects).
+Include natural direct effects of the edit that touch the target (e.g., its shadow or contact area).
+Do NOT include regions that the instruction does not require to change, even if the edited image changed them.
+
+If the instruction requires a change to the whole image (e.g., overall tone, lighting, style, or
+the entire background behind all subjects), set "scope" to "global".
+
+Also set "scope" to "global" when correctly carrying out the instruction changes the lighting or
+colors over a large part of the scene, even if the instruction names only one object. Typical cases:
+changing the color or brightness of a light source that illuminates the scene (a lamp, window light,
+a screen), changing the sky, time of day or weather, or adding a strong light source.
+Use "global" only if the edited image (Image 2) actually shows this light or color change spreading
+over a large part of the scene. A glow that stays around the edited object does not count.
+
+Coordinates: [ymin, xmin, ymax, xmax], integers normalized to 0-1000, origin at top-left.
+
+Return ONLY a JSON object:
+{
+  "scope": "local" | "global",
+  "regions": [
+    {"box_2d": [ymin, xmin, ymax, xmax], "label": "short description", "side": "original" | "edited" | "both"}
+  ]
+}

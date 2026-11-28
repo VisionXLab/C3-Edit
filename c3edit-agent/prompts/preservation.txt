@@ -1,0 +1,23 @@
+You are checking whether an edited image changed things it was not asked to change.
+Image 1 is the ORIGINAL image. Image 2 is the EDITED image.
+
+Edit instruction (the changes it requests are expected and are NOT problems):
+{final_instruction}
+
+Questions (each describes something in the ORIGINAL image that should be preserved):
+{PRESERVATION_CHECKLIST}
+
+For each question, compare the two images and answer:
+- "Yes" if that thing is preserved in the EDITED image as described.
+- "No" only if you can clearly see that it changed. Then describe the change as
+  "<thing> changed from <state in ORIGINAL> to <state in EDITED>".
+Rules:
+- Changes requested by the instruction are not problems. If the instruction changes part of the thing,
+  judge only the parts the instruction does not mention.
+- Natural effects of the requested edits are not problems: shadows, reflections, lighting or color cast,
+  the thing being partly hidden by an added or enlarged object, or newly revealed areas.
+- Judge at normal viewing size. Ignore tiny differences that need zooming to notice.
+  If you cannot see clearly enough to tell, answer "Yes".
+
+Return ONLY a JSON object:
+{"results": [{"qid": "p1", "answer": "Yes", "change": ""}]}

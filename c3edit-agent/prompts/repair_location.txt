@@ -1,0 +1,16 @@
+You are given two images and one required edit.
+Image 1 is the ORIGINAL image. Image 2 is the CURRENT edited image. They are aligned and have the same size.
+
+Required edit (not yet correctly done in the CURRENT image):
+{explicit_text}
+
+Return bounding boxes covering the region of the CURRENT image that must be changed to complete this edit:
+the target object or part, the place where something must be added or moved to, and the place where something
+must be removed from. Do not include unrelated objects.
+If the edit cannot be completed by changing a limited region (for example it requires changing the whole image),
+set "status" to "not_localizable".
+
+Coordinates: [ymin, xmin, ymax, xmax], integers normalized to 0-1000, origin at top-left.
+
+Return ONLY a JSON object:
+{"status": "ok", "boxes": [{"box_2d": [ymin, xmin, ymax, xmax], "label": "short description"}]}

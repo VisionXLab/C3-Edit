@@ -1,0 +1,66 @@
+# Paths below are relative to the directory containing this configuration.
+benchmark:
+  manifest: ../../data/demo/demo.json
+  source_dir: ../../data/demo/images
+  source_masks_dir: ../../data/demo/source_masks
+
+api:
+  global_max_concurrency: 16
+
+grounding:
+  source_prompt: ../prompts/source_grounding_prompt.md
+  edited_prompt: ../prompts/edited_grounding_prompt.md
+  endpoint: https://api.example.com/v1/chat/completions
+  model: gemini-3.8-flash
+  api_key_env: OPENAI_API_KEY
+  timeout: 120
+  max_retries: 1
+  workers: 8
+  use_response_format: true
+
+sam2:
+  model_config: configs/sam2.1/sam2.1_hiera_l.yaml
+  checkpoint: ../weights/sam2.1_hiera_large.pt
+  device: cuda
+
+mask:
+  save_mode: case
+  dilation_ratio: 0.02
+
+alignment:
+  aspect_ratio_tolerance: 0.10
+
+spotlight:
+  outside_brightness: 0.4
+  outside_saturation: 0.3
+  outside_blur_px: 0.0
+  feather_px: 0.0
+
+judges:
+  tap:
+    enabled: true
+    prompt: ../prompts/target_attribute_preservation_prompt.md
+    endpoint: https://api.example.com/v1/chat/completions
+    model: gemini-3.1-pro-preview
+    api_key_env: OPENAI_API_KEY
+    temperature: 0
+    max_tokens: 32768
+    timeout: 120
+    max_retries: 1
+    workers: 8
+    response_format: json_object
+
+  instruction_following:
+    enabled: true
+    protocol: full_checklist
+    prompt: ../prompts/instruction_following_prompt.md
+    endpoint: https://api.example.com/v1/chat/completions
+    model: gemini-3.1-pro-preview
+    api_key_env: OPENAI_API_KEY
+    temperature: 0
+    max_tokens: 2048
+    timeout: 120
+    max_retries: 1
+    workers: 8
+    response_format: json_object
+    single_question_fallback: true

@@ -1,0 +1,286 @@
+# Optional C3-Edit Agent configuration using an OpenAI/OpenRouter-compatible image editing API.
+# Set both OPENAI_API_KEY and IMAGE_API_KEY in your environment (see root .env.example).
+api:
+  endpoint: https://api.example.com/v1/chat/completions
+  model: gemini-3.8-flash
+  api_key_env: OPENAI_API_KEY
+editor:
+  backend: openai_api
+  endpoint: https://api.example.com/v1/images
+  model: qwen/qwen-image-2.1-turbo
+  api_key_env: IMAGE_API_KEY
+  resolution: 1K
+  target_pixels: 1048576
+  timeout: 300
+  attempts: 1
+  backoff: 2
+  max_concurrency: 1
+sam:
+  model_config: configs/sam2.1/sam2.1_hiera_l.yaml
+  checkpoint: ../weights/sam2.1_hiera_large.pt
+  device: cuda
+base_seed: 2026
+seed_stride: 1000003
+offsets:
+  direct_0: 0
+  direct_1: 1
+  explicit: 4
+  explicit_preserve: 4
+  refocus_0: 6
+  refocus_1: 7
+  repair:
+  - 8
+  - 9
+  progressive_first:
+  - 31
+  - 32
+  - 33
+  progressive_retry:
+  - 41
+  - 42
+  - 43
+workers: 8
+output_dir: ../outputs/c3edit_agent_api
+roles:
+  decompose:
+    long_edge: 1536
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  base_verifier:
+    long_edge: 1536
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  step_verifier:
+    long_edge: 1536
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  repair_location:
+    long_edge: 1536
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  repair_verifier:
+    long_edge: 1536
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  anchor_ground:
+    long_edge: 1536
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  special:
+    long_edge: 2048
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  repair_special:
+    long_edge: 2048
+    attempts: 2
+    temperatures:
+    - 0
+    - 0.3
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  compare:
+    long_edge: 1536
+    attempts: 1
+    temperatures:
+    - 0
+    timeout: 180
+    length_veto: false
+    retry_network: true
+    parse_retries: 0
+    backoff: 1
+    retry_any: true
+    max_tokens: 8192
+    jpeg_quality: 95
+  step_classify:
+    long_edge: 2048
+    attempts: 2
+    temperatures:
+    - 0
+    timeout: 180
+    length_veto: false
+    retry_network: false
+    parse_retries: 1
+    backoff: 2
+    max_tokens: 8192
+    jpeg_quality: 95
+  preservation_questions:
+    long_edge: 2048
+    attempts: 3
+    temperatures:
+    - 0
+    timeout: 180
+    length_veto: true
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    max_tokens: 8192
+    jpeg_quality: 95
+  explicit_plan:
+    long_edge: 2048
+    attempts: 4
+    temperatures:
+    - 0
+    timeout: 180
+    length_veto: true
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    max_tokens: 8192
+    jpeg_quality: 95
+  preservation:
+    long_edge: 2048
+    attempts: 4
+    temperatures:
+    - 0
+    timeout: 180
+    length_veto: true
+    retry_network: true
+    parse_retries: 1
+    backoff: 1
+    max_tokens: 8192
+    jpeg_quality: 95
+  progressive_plan:
+    long_edge: 2048
+    attempts: 4
+    temperatures:
+    - 0
+    timeout: 180
+    length_veto: true
+    retry_network: true
+    parse_retries: 0
+    backoff: 1
+    max_tokens: 8192
+    jpeg_quality: 95
+algorithm:
+  comparison_gap: 0.5
+  targeted_top_candidates: 3
+  refocus_max_priority_edits: 4
+  progressive_retry_budget: 2
+  repair_attempts: 2
+  preservation_phrase_limit: 4
+  global_mask_max_fraction: 0.9
+  repair_mask_max_fraction: 0.4
+  sam_box_min_fraction: 0.35
+  box_padding_fraction: 0.15
+  box_min_padding_short_ratio: 0.01
+  anchor_dilation_short_ratio: 0.02
+  attribute_dilation_short_ratio: 0.01
+  geometry_dilation_short_ratio: 0.02
+  repair_dilation_short_ratio: 0.01
+  repair_support_dilation_short_ratio: 0.01
+  feather_sigma_short_ratio: 0.005
+  feather_core_short_ratio: 0.005
+  change_blur_short_ratio: 0.003
+  noise_min_outside_fraction: 0.05
+  noise_percentile: 95
+  change_threshold_min: 10.0
+  noise_multiplier: 1.5
+  change_open_short_ratio: 0.002
+  change_close_short_ratio: 0.005
+  change_min_component_fraction: 0.0002
+  tone_radius_min: 2
+  tone_radius_short_ratio: 0.015
+  tone_epsilon: 0.001
+  tone_delta: 0.01
+  alignment_aspect_tolerance: 0.1
+  dimension_multiple: 16
+  planner_coverage_min: 0.85
+  planner_edit_count_max: 12
+  progressive_step_count_max: 3
+  preservation_question_count_min: 3
+  preservation_question_count_max: 10
+  preservation_questions_per_edit_max: 3
+  early_question_count_min: 3
+  early_question_count_max: 8
+  explicit_keep_count_max: 6
+  registration:
+    sift_features: 2500
+    ratio_test: 0.7
+    ransac_threshold: 1.5
+    ransac_iterations: 3000
+    ransac_confidence: 0.99
+    refine_iterations: 10
+    minimum_inliers: 50
+    maximum_rmse: 1.5
+    maximum_scale_delta: 0.02
+    maximum_rotation_degrees: 0.5
+    maximum_shear: 0.01
+    ecc_iterations: 100
+    ecc_epsilon: 1.0e-06
+    ecc_gaussian_size: 5
