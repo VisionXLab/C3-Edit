@@ -21,12 +21,17 @@
 
 **C³-Edit** systematically studies complex instruction-guided image editing along three complementary dimensions: **sCene complexity**, fine-grained **Constraints**, and operation **Composition**. This repository provides:
 
-1. **C³-Edit Bench & Evaluation (`data/`, `evaluation/`)** — 1,300 curated tasks across four difficulty tiers (`Easy`, `Medium`, `Hard`, `Extreme`), evaluated with atomic checklist verification for **Instruction Following (ISR, SIA)** and region-decoupled **Visual Consistency (TAP, NTC-PSNR, NTC-SSIM)**.
-2. **C³-Edit Agent (`c3edit-agent/`)** — A training-free framework combining **Multi-Strategy Exploration**, **Verifiable Progressive Refinement**, and **Source-Pixel Anchoring** (defaulting to `Qwen-Image-2.1-Turbo`, with `FLUX.2-klein-9B` and OpenAI-compatible image API backends supported).
+### 1. C³-Edit Bench & Evaluation (`data/`, `evaluation/`)
+
+1,300 curated tasks across four difficulty tiers (`Easy`, `Medium`, `Hard`, `Extreme`), evaluated with atomic checklist verification for **Instruction Following (ISR, SIA)** and region-decoupled **Visual Consistency (TAP, NTC-PSNR, NTC-SSIM)**.
 
 <p align="center">
   <img src="assets/benchmark_overview.png" alt="C3-Edit Bench Overview" width="95%" />
 </p>
+
+### 2. C³-Edit Agent (`c3edit-agent/`)
+
+A training-free framework combining **Multi-Strategy Exploration**, **Verifiable Progressive Refinement**, and **Source-Pixel Anchoring** (defaulting to `Qwen-Image-2.1-Turbo`, with `FLUX.2-klein-9B` and OpenAI-compatible image API backends supported).
 
 <p align="center">
   <img src="assets/agent_framework.png" alt="C3-Edit Agent Framework" width="95%" />
@@ -35,7 +40,7 @@
 ## Data & Demo Subset
 
 - **Full Benchmark Metadata**: `data/c3_edit_bench.json` (1,300 tasks, including atomic edit plans, check questions, and `force_full_image_mask` flags) is included directly in this repository.
-- **Bundled 8-Case Demo (`data/demo/`)**: Includes 8 representative tasks (2 per difficulty tier: IDs `1, 3, 187, 189, 659, 693, 1016, 1017`, covering both localized edits with source masks and the full-image edit branch) so you can verify both the agent and evaluation pipelines right after cloning.
+- **Bundled 8-Case Demo (`data/demo/`)**: Includes 8 representative tasks (2 per difficulty tier: IDs `1, 3, 187, 189, 659, 693, 1016, 1017`, covering both localized edits with source masks and the full-image edit branch) so you can verify both the evaluation and agent pipelines right after cloning.
 - **Full Images & Source Masks**: The full 1,300 source images (`images/`) and source masks (`source_masks/`) will be hosted on Hugging Face (`VisionXLab/C3-Edit`, link coming soon). Download and place them under `data/images/` and `data/source_masks/` for full-benchmark evaluation.
 
 ## Quickstart
@@ -49,27 +54,30 @@ cp .env.example .env
 export OPENAI_API_KEY="your_api_key_here"
 ```
 
-Update the `endpoint` field in `c3edit-agent/configs/default.yaml` and `evaluation/configs/demo.yaml` (or `config.yaml`) to your OpenAI-compatible endpoint.
+Update the `endpoint` field in `evaluation/configs/demo.yaml` (or `config.yaml`) and `c3edit-agent/configs/default.yaml` to your OpenAI-compatible endpoint.
 
-### 2. Run C³-Edit Agent on the 8-Case Demo
-
-See [c3edit-agent/README.md](c3edit-agent/README.md) for full installation and weight setup.
-
-```bash
-cd c3edit-agent
-python scripts/run_batch.py   --config configs/default.yaml   --inputs ../data/demo/demo.json
-```
-
-Per-case trajectories are saved under `<output_dir>/<id>/`, and flat final images (`001.png`, `003.png`, ...) are automatically written to `<output_dir>/edited/` for direct evaluation.
-
-### 3. Evaluate Edited Images on C³-Edit Bench
+### 2. Evaluate Edited Images on C³-Edit Bench
 
 See [evaluation/README.md](evaluation/README.md) for full installation and metric details. Any image editing model can be evaluated by placing its edited images in a flat directory named by leading numeric ID (e.g., `001.png`).
 
 ```bash
 cd evaluation
-CONFIG=configs/demo.yaml bash scripts/evaluate.sh   /path/to/edited_images /path/to/eval_results
+CONFIG=configs/demo.yaml bash scripts/evaluate.sh \
+  /path/to/edited_images /path/to/eval_results
 ```
+
+### 3. Run C³-Edit Agent on the 8-Case Demo
+
+See [c3edit-agent/README.md](c3edit-agent/README.md) for full installation and weight setup.
+
+```bash
+cd c3edit-agent
+python scripts/run_batch.py \
+  --config configs/default.yaml \
+  --inputs ../data/demo/demo.json
+```
+
+Per-case trajectories are saved under `<output_dir>/<id>/`, and flat final images (`001.png`, `003.png`, ...) are automatically written to `<output_dir>/edited/` for direct evaluation.
 
 ## Repository Structure
 
@@ -77,8 +85,8 @@ CONFIG=configs/demo.yaml bash scripts/evaluate.sh   /path/to/edited_images /path
 |---|---|
 | `data/c3_edit_bench.json` | Full 1,300-task C³-Edit Bench metadata |
 | `data/demo/` | 8-case quickstart subset (`demo.json`, `images/`, `source_masks/`) |
-| `c3edit-agent/` | Training-free C³-Edit Agent (unified `Qwen-Image-2.1-Turbo` / `FLUX.2-klein-9B` / API backends) |
 | `evaluation/` | C³-Edit Bench evaluation pipeline (IF, TAP, NTC metrics & SAM 2 localization) |
+| `c3edit-agent/` | Training-free C³-Edit Agent (unified `Qwen-Image-2.1-Turbo` / `FLUX.2-klein-9B` / API backends) |
 | `assets/` | Paper figures used in documentation |
 | `.env.example` | Environment variable template for OpenAI-compatible API keys |
 
