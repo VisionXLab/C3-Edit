@@ -9,8 +9,8 @@ readme = "README.md"
 description = "Training-free agent for complex instruction image editing"
 requires-python = ">=3.11,<3.12"
 dependencies = [
-  "torch==2.11.0", "torchvision==0.26.0", "diffusers==0.37.0",
-  "transformers==4.57.6", "accelerate==1.12.0", "Pillow==12.3.0",
+  "torch==2.11.0", "torchvision==0.26.0", "diffusers==0.43.0",
+  "transformers==5.24.1", "accelerate==1.12.0", "Pillow==12.3.0",
   "numpy==1.26.4", "opencv-python-headless==4.10.0.84",
   "scikit-image==0.24.0", "scipy==1.13.1", "PyYAML==6.0.3",
   "hydra-core==1.3.2", "iopath==0.1.10", "safetensors==0.8.0",
