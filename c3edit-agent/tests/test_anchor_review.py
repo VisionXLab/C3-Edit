@@ -1,4 +1,4 @@
-"""Exercise the B1/B2 protocol with recorded-style responses and no API calls."""
+"""Exercise the scope/regression review protocol with recorded-style responses and no API calls."""
 from pathlib import Path
 import unittest
 
@@ -18,7 +18,7 @@ class AnchorReviewTests(unittest.TestCase):
             'anchor_ground': {'scope': 'local', 'regions': [
                 {'side': 'both', 'box_2d': [20, 35, 60, 85]}]},
             'base_verifier': {'results': [{'id': '1.1', 'answer': 'No'}]},
-            'special': {'results': [{'id': '1.1', 'answer': 'Yes', 'evidence': 'wood grain'}]},
+            'targeted_verifier': {'results': [{'id': '1.1', 'answer': 'Yes', 'evidence': 'wood grain'}]},
         }
         self.calls = []
 
@@ -45,21 +45,21 @@ class AnchorReviewTests(unittest.TestCase):
         selected, evidence = self.select()
         self.assertIs(selected, self.images[2])
         self.assertEqual(evidence['decision'], 'keep_anchor')
-        self.assertEqual(self.calls, ['anchor_ground', 'base_verifier', 'special'])
+        self.assertEqual(self.calls, ['anchor_ground', 'base_verifier', 'targeted_verifier'])
 
     def test_targeted_negative_reverts_a_previously_positive_check(self):
         self.responses['base_verifier']['results'][0]['answer'] = 'Yes'
-        self.responses['special']['results'][0]['answer'] = 'No'
+        self.responses['targeted_verifier']['results'][0]['answer'] = 'No'
         selected, evidence = self.select()
         self.assertIs(selected, self.images[1])
-        self.assertEqual((evidence['decision'], evidence['b2_flipped']), ('revert_regress', ['1.1']))
+        self.assertEqual((evidence['decision'], evidence['regression_flipped']), ('revert_regress', ['1.1']))
 
     def test_ordinary_check_uses_only_base_and_missing_yes_reverts(self):
         self.plan['edits'][0]['checks'] = ['Is the box wooden?']
         self.responses['base_verifier'] = {'results': []}
         selected, evidence = self.select()
         self.assertIs(selected, self.images[1])
-        self.assertEqual(evidence['b2_flipped'], ['1.1'])
+        self.assertEqual(evidence['regression_flipped'], ['1.1'])
         self.assertEqual(self.calls, ['anchor_ground', 'base_verifier'])
 
     def test_failure_cannot_publish_a_decision(self):

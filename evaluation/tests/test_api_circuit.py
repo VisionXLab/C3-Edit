@@ -57,7 +57,7 @@ class CircuitTests(unittest.TestCase):
         config = {'model': 'test', 'endpoint': 'provider', 'api_key_env': 'TEST_CIRCUIT_KEY', 'max_retries': 5}
         with patch.dict(os.environ, {'TEST_CIRCUIT_KEY': 'dummy'}), patch.object(grounding, 'encode_image_data_url', return_value='data:image/png;base64,dummy'), patch.object(grounding, '_http_request', side_effect=lambda **kw: (_ for _ in ()).throw(forbidden())) as http:
             for _ in range(4):
-                result = grounding.call_gemini(prompt='test', image_paths=[Path('dummy.png')], config=config)
+                result = grounding.call_mllm(prompt='test', image_paths=[Path('dummy.png')], config=config)
                 self.assertNotEqual(result['call_status'], 'ok')
             self.assertEqual(http.call_count, 3)
 

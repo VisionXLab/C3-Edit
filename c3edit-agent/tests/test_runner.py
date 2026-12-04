@@ -24,14 +24,6 @@ class ConfigurationLoading(unittest.TestCase):
             path = Path(directory) / 'config.yaml'
             path.write_text(yaml.safe_dump(config))
             self.assertEqual(set(load_pipeline(path).prompts), {p.stem for p in folder.glob('*.txt')})
-            current_names = {p.stem for p in folder.glob('*.txt')}
-            for current, previous in [
-                ('anchor_scope_review', 'anchor_v2'),
-                ('instruction_enhancement_plan', 'explicit_plan'),
-                ('multi_step_decomposition_plan', 'progressive_plan'),
-            ]:
-                (folder / (current + '.txt')).rename(folder / (previous + '.txt'))
-            self.assertEqual(set(load_pipeline(path).prompts), current_names)
             (folder / 'verify.txt').unlink()
             with self.assertRaisesRegex(ValueError, 'Missing prompt files.*verify'):
                 load_pipeline(path)

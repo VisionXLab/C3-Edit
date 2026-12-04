@@ -5,9 +5,9 @@ from .validation import checks, score, verify_result
 ORDER = (
     'direct_0',
     'direct_1',
-    'explicit',
-    'explicit_preserve',
-    'progressive',
+    'instruction_enhancement',
+    'instruction_enhancement_preserve',
+    'multi_step',
     'refocus_0',
     'refocus_1'
 )
@@ -90,7 +90,7 @@ def full_score(answers, plan, baseline):
     return score({'results': [{'id': k, 'answer': v} for k, v in answers.items()]}, plan)
 
 
-def special_result(data, selected):
+def targeted_result(data, selected):
     verify_result(data)
     expected = {item[0] for item in selected}
     found = [str(r.get('id')) for r in data['results']]

@@ -7,36 +7,36 @@ api:
   api_key_env: OPENAI_API_KEY
 editor:
   backend: qwen_local
-  model_path: ../weights/Qwen-Image-2.1-Turbo
+  model_path: ../../weights/Qwen-Image-2.1-Turbo
   target_pixels: 1048576
   devices:
   - cuda:0
 sam:
   model_config: configs/sam2.1/sam2.1_hiera_l.yaml
-  checkpoint: ../weights/sam2.1_hiera_large.pt
+  checkpoint: ../../weights/sam2.1_hiera_large.pt
   device: cuda
 base_seed: 2026
 seed_stride: 1000003
 offsets:
   direct_0: 0
   direct_1: 1
-  explicit: 4
-  explicit_preserve: 4
+  instruction_enhancement: 4
+  instruction_enhancement_preserve: 4
   refocus_0: 6
   refocus_1: 7
   repair:
   - 8
   - 9
-  progressive_first:
+  multi_step_first:
   - 31
   - 32
   - 33
-  progressive_retry:
+  multi_step_retry:
   - 41
   - 42
   - 43
 workers: 8
-output_dir: ../outputs/c3edit_agent
+output_dir: ../../outputs/c3edit_agent
 roles:
   decompose:
     long_edge: 1536
@@ -122,7 +122,7 @@ roles:
     retry_any: true
     max_tokens: 8192
     jpeg_quality: 95
-  special:
+  targeted_verifier:
     long_edge: 2048
     attempts: 2
     temperatures:
@@ -136,7 +136,7 @@ roles:
     retry_any: true
     max_tokens: 8192
     jpeg_quality: 95
-  repair_special:
+  repair_targeted_verifier:
     long_edge: 2048
     attempts: 2
     temperatures:
@@ -187,7 +187,7 @@ roles:
     backoff: 1
     max_tokens: 8192
     jpeg_quality: 95
-  explicit_plan:
+  instruction_enhancement_plan:
     long_edge: 2048
     attempts: 4
     temperatures:
@@ -211,7 +211,7 @@ roles:
     backoff: 1
     max_tokens: 8192
     jpeg_quality: 95
-  progressive_plan:
+  multi_step_plan:
     long_edge: 2048
     attempts: 4
     temperatures:
@@ -223,11 +223,13 @@ roles:
     backoff: 1
     max_tokens: 8192
     jpeg_quality: 95
+# Fixed method constants of C3-Edit Agent, validated against c3edit_agent/parameters.py.
+# They document the paper setting and are not tunable: changing any value raises an error.
 algorithm:
   comparison_gap: 0.5
   targeted_top_candidates: 3
   refocus_max_priority_edits: 4
-  progressive_retry_budget: 2
+  multi_step_retry_budget: 2
   repair_attempts: 2
   preservation_phrase_limit: 4
   global_mask_max_fraction: 0.9
@@ -258,13 +260,13 @@ algorithm:
   dimension_multiple: 16
   planner_coverage_min: 0.85
   planner_edit_count_max: 12
-  progressive_step_count_max: 3
+  multi_step_count_max: 3
   preservation_question_count_min: 3
   preservation_question_count_max: 10
   preservation_questions_per_edit_max: 3
   early_question_count_min: 3
   early_question_count_max: 8
-  explicit_keep_count_max: 6
+  enhancement_keep_count_max: 6
   registration:
     sift_features: 2500
     ratio_test: 0.7

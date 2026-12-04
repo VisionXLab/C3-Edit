@@ -39,7 +39,7 @@ A training-free framework combining **Multi-Strategy Exploration**, **Verifiable
 
 ## Data & Demo Subset
 
-- **Full Benchmark Metadata**: `data/c3_edit_bench.json` (1,300 tasks, including atomic edit plans, check questions, and `force_full_image_mask` flags) is included directly in this repository.
+- **Full Benchmark Metadata**: `data/c3_edit_bench.json` (1,300 tasks with instructions, atomic edit plans, and check questions) is included directly in this repository.
 - **Bundled 8-Case Demo (`data/demo/`)**: Includes 8 representative tasks (2 per difficulty tier: IDs `1, 3, 187, 189, 659, 693, 1016, 1017`, covering both localized edits with source masks and the full-image edit branch) so you can verify both the evaluation and agent pipelines right after cloning.
 - **Full Images & Source Masks**: The full 1,300 source images (`images/`) and source masks (`source_masks/`) will be hosted on Hugging Face (`VisionXLab/C3-Edit`, link coming soon). Download and place them under `data/images/` and `data/source_masks/` for full-benchmark evaluation.
 
@@ -54,7 +54,14 @@ cp .env.example .env
 export OPENAI_API_KEY="your_api_key_here"
 ```
 
-Update the `endpoint` field in `evaluation/configs/demo.yaml` (or `config.yaml`) and `c3edit-agent/configs/default.yaml` to your OpenAI-compatible endpoint.
+Copy the configuration templates to `*.local.yaml` (git-ignored) and set the `endpoint` fields to your OpenAI-compatible endpoint:
+
+```bash
+cp evaluation/configs/demo.yaml evaluation/configs/demo.local.yaml
+cp c3edit-agent/configs/default.yaml c3edit-agent/configs/default.local.yaml
+```
+
+Model weights (SAM 2.1, Qwen-Image-2.1-Turbo, ...) are expected under the repository-level `weights/` directory; see the sub-READMEs for download commands.
 
 ### 2. Evaluate Edited Images on C³-Edit Bench
 
@@ -62,7 +69,7 @@ See [evaluation/README.md](evaluation/README.md) for full installation and metri
 
 ```bash
 cd evaluation
-CONFIG=configs/demo.yaml bash scripts/evaluate.sh \
+CONFIG=configs/demo.local.yaml bash scripts/evaluate.sh \
   /path/to/edited_images /path/to/eval_results
 ```
 
@@ -73,11 +80,11 @@ See [c3edit-agent/README.md](c3edit-agent/README.md) for full installation and w
 ```bash
 cd c3edit-agent
 python scripts/run_batch.py \
-  --config configs/default.yaml \
+  --config configs/default.local.yaml \
   --inputs ../data/demo/demo.json
 ```
 
-Per-case trajectories are saved under `<output_dir>/<id>/`, and flat final images (`001.png`, `003.png`, ...) are automatically written to `<output_dir>/edited/` for direct evaluation.
+Per-case trajectories are saved under `<output_dir>/<id>/` (default `outputs/c3edit_agent/`), and flat final images (`001.png`, `003.png`, ...) are automatically written to `<output_dir>/edited/` for direct evaluation.
 
 ## Repository Structure
 
@@ -88,6 +95,7 @@ Per-case trajectories are saved under `<output_dir>/<id>/`, and flat final image
 | `evaluation/` | C³-Edit Bench evaluation pipeline (IF, TAP, NTC metrics & SAM 2 localization) |
 | `c3edit-agent/` | Training-free C³-Edit Agent (unified `Qwen-Image-2.1-Turbo` / `FLUX.2-klein-9B` / API backends) |
 | `assets/` | Paper figures used in documentation |
+| `weights/`, `outputs/` | Local model weights and run outputs (git-ignored, created by you) |
 | `.env.example` | Environment variable template for OpenAI-compatible API keys |
 
 ## Citation

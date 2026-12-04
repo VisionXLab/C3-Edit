@@ -29,18 +29,6 @@ def resolve_path(root: Path, value: str | Path) -> Path:
     return path if path.is_absolute() else root / path
 
 
-def resolve_judge_prompt(root: Path, value: str | Path) -> Path:
-    path = resolve_path(root, value)
-    bundled = Path(__file__).resolve().parents[1] / "prompts"
-    if not path.exists() and path.resolve().parent == bundled:
-        former_names = {
-            "instruction_following_v3_prompt.md": "instruction_following_prompt.md",
-            "edit_consistency_prompt.md": "target_attribute_preservation_prompt.md",
-        }
-        return bundled / former_names.get(path.name, path.name)
-    return path
-
-
 def load_json(path: str | Path) -> Any:
     with Path(path).open("r", encoding="utf-8") as handle:
         return json.load(handle)

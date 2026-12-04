@@ -1,6 +1,7 @@
 """From-source orchestration with injectable clients, editors and segmenters."""
 
 from pathlib import Path
+import hashlib
 import json
 import math
 import threading
@@ -66,7 +67,6 @@ class Pipeline:
             'qwen_local': 'qwen_local.py',
             'flux_local': 'flux_local.py',
             'openai_api': 'openai_api.py',
-            'openrouter_images': 'openai_api.py',
         }
         if backend_name in backend_file_map:
             self.implementation[f'backend_{backend_name}'] = sha(
@@ -97,7 +97,7 @@ class Pipeline:
         signature = {
             'role': role,
             'prompt': prompt,
-            'images': [__import__('hashlib').sha256(a.tobytes()).hexdigest() for a in images],
+            'images': [hashlib.sha256(a.tobytes()).hexdigest() for a in images],
             'api': {k: v for k, v in self.config['api'].items() if k != 'api_key_env'},
             'settings': self.config['roles'][role]
         }
@@ -165,7 +165,7 @@ class Pipeline:
     def generate(self, name, source, text, offset, subdir=None):
         destination = self.local.folder / (subdir or 'candidates') / (name + '.png')
         signature = {
-            'condition_pixels': __import__('hashlib').sha256(source.tobytes()).hexdigest(),
+            'condition_pixels': hashlib.sha256(source.tobytes()).hexdigest(),
             'instruction': text,
             'prompt': edit_prompt(text),
             'seed': self.seed(self.local.case_id, offset),
@@ -174,7 +174,7 @@ class Pipeline:
         }
         meta = destination.with_suffix('.json')
         if destination.exists() and meta.exists():
-            old = json.loads(meta.read_text())
+            old = json.loads(meta.read_text(encoding='utf-8'))
             if old['signature'] != signature or sha(destination) != old['output_sha256']:
                 raise RuntimeError('Generation cache input/output mismatch')
             output = rgb(destination)
@@ -192,11 +192,11 @@ class Pipeline:
                     attempt['error_details'] = error.details
                 raise
             finally:
-                if self.config['editor'].get('backend') in ('openai_api', 'openrouter_images'):
+                if self.config['editor'].get('backend') == 'openai_api':
                     ledger = destination.with_suffix('.api.jsonl')
                     if ledger.exists():
                         attempt['editor_api_calls'] = [
-                            json.loads(line) for line in ledger.read_text().splitlines() if line
+                            json.loads(line) for line in ledger.read_text(encoding='utf-8').splitlines() if line
                         ]
                 attempt['elapsed_seconds'] = time.monotonic() - started
                 write(self.local.folder / 'trajectory.pending.json', self.local.trace)
@@ -226,7 +226,7 @@ class Pipeline:
             strict
         )
 
-    def targeted(self, image, plan, prior, enabled=True, role='special'):
+    def targeted(self, image, plan, prior, enabled=True, role='targeted_verifier'):
         return verification.targeted(
             self,
             self.prompts,
@@ -298,8 +298,8 @@ class Pipeline:
                 f'step{k}_first',
                 previous,
                 text,
-                self.config['offsets']['progressive_first'][k - 1],
-                'progressive'
+                self.config['offsets']['multi_step_first'][k - 1],
+                'multi_step'
             )
             first = self.verify(generated, sub, 'step_verifier', True)
             retry = None
@@ -311,8 +311,8 @@ class Pipeline:
                     f'step{k}_retry',
                     previous,
                     text,
-                    self.config['offsets']['progressive_retry'][k - 1],
-                    'progressive'
+                    self.config['offsets']['multi_step_retry'][k - 1],
+                    'multi_step'
                 )
                 retry = self.verify(replacement, sub, 'step_verifier', True)
             chosen = retained(first['score'], retry['score'] if retry else None)
@@ -346,9 +346,9 @@ class Pipeline:
                     mask = attr | geom
             mode = writeback_mode(step['kind'], classification, mask)
             output = writeback(self.local.source, previous, generated, mode, mask)
-            save(self.local.folder / f'progressive/step{k}_mask.png', mask.astype('uint8') * 255)
-            save(self.local.folder / f'progressive/step{k}_out.png', output)
-            self.local.trace['progressive'].append(
+            save(self.local.folder / f'multi_step/step{k}_mask.png', mask.astype('uint8') * 255)
+            save(self.local.folder / f'multi_step/step{k}_out.png', output)
+            self.local.trace['multi_step'].append(
                 {
                     'step': k,
                     'instruction': text,
@@ -428,8 +428,8 @@ class Pipeline:
     def anchor(self, image, lineage, plan, accepted_masks):
         """Apply lineage and scope rules before optional source-image compositing."""
         mask = np.zeros(self.local.source.shape[:2], bool)
-        if lineage == 'progressive':
-            return (image, 'progressive_lineage', mask)
+        if lineage == 'multi_step':
+            return (image, 'multi_step_lineage', mask)
         try:
             ground = {
                 'status': 'ok',
@@ -505,8 +505,8 @@ class Pipeline:
             'reason': 'decomposition_invalid_after_retries', 'chosen_candidate': chosen,
             'comparison': comparison, 'degradation_reason': extra_reason,
         }
-        self.local.trace['first'] = {'status': 'skipped_plan_failed'}
-        self.local.trace['second'] = {'status': 'skipped_plan_failed'}
+        self.local.trace['exploration_selection'] = {'status': 'skipped_plan_failed'}
+        self.local.trace['refinement_selection'] = {'status': 'skipped_plan_failed'}
         self.local.trace['refocus'] = {'status': 'skipped_plan_failed'}
         self.local.trace['repair'] = [
             {'attempt': attempt, 'accepted': False, 'reason': 'skipped_plan_failed'}
@@ -533,10 +533,10 @@ class Pipeline:
             'generation_attempts': [],
             'judgments': [],
             'api_calls': [],
-            'progressive': [],
+            'multi_step': [],
             'repair': [],
             'plan_failed': False,
-            'p4_failed': False,
+            'multi_step_plan_failed': False,
             'health': initial_health(),
         }
         # Rebuild decisions from caches, retaining the physical work already paid for.
@@ -551,7 +551,7 @@ class Pipeline:
                 previous,
                 key=lambda p: (p.stat().st_mtime_ns, p.name == 'trajectory.json')
             )
-            saved = json.loads(latest.read_text())
+            saved = json.loads(latest.read_text(encoding='utf-8'))
             if any((saved.get(k) != trace[k] for k in ('case_id', 'source_sha256', 'instruction'))):
                 raise ValueError(
                     (
@@ -571,17 +571,17 @@ class Pipeline:
         planned = planning.plan(self, self.prompts, self.local.source, instruction)
         self.local.trace['planning'] = planned
         self.local.trace['plan_failed'] = planned['plan_failed']
-        self.local.trace['p4_failed'] = planned['p4_failed']
+        self.local.trace['multi_step_plan_failed'] = planned['multi_step_plan_failed']
         refresh_health(self.local.trace)
         write(self.local.folder / 'trajectory.pending.json', self.local.trace)
         if planned['plan_failed']:
             return self._direct_fallback()
         plan = planned['decomposition']
-        questions = (planned['preservation_questions'] or []) if not planned['p4_failed'] else []
+        questions = (planned['preservation_questions'] or []) if not planned['multi_step_plan_failed'] else []
         images = {}
         priors = {}
         texts = {name: instruction for name, _ in direct_offsets(self.config)}
-        texts.update(dict(enhanced_instructions(planned['explicit_instruction'], questions)))
+        texts.update(dict(enhanced_instructions(planned['enhanced_instruction'], questions)))
         for name, text in texts.items():
             if text is not None:
                 images[name] = self.generate(
@@ -590,12 +590,12 @@ class Pipeline:
                     text,
                     self.config['offsets'][name]
                 )
-        if not planned['p4_failed'] and planned['steps']:
-            images['progressive'] = self.run_multi_step_decomposition(plan, planned['steps'])
-            save(self.local.folder / 'candidates/progressive.png', images['progressive'])
+        if not planned['multi_step_plan_failed'] and planned['steps']:
+            images['multi_step'] = self.run_multi_step_decomposition(plan, planned['steps'])
+            save(self.local.folder / 'candidates/multi_step.png', images['multi_step'])
         for name, image in images.items():
             priors[name] = self.verify(image, plan)
-        first = self.select(images, priors, plan, 'first')
+        first = self.select(images, priors, plan, 'exploration_selection')
         focused = refocus.instruction(plan, first['edit_scores'], instruction)
         self.local.trace['refocus'] = focused
         if focused['status'] != 'skipped_all_pass':
@@ -607,11 +607,12 @@ class Pipeline:
                     self.config['offsets'][name]
                 )
                 priors[name] = self.verify(images[name], plan)
-        second = self.select(images, priors, plan, 'second', first)
+        second = self.select(images, priors, plan, 'refinement_selection', first)
         lineage = second['chosen_candidate']
         current = images[lineage]
         answers = second['answers']
         initial = dict(answers)
+        # Warm the judgment cache for the pre-repair preservation check reused below.
         self.preservation(current, questions)
         accepted_masks = []
         for attempt in (1, 2):
@@ -643,7 +644,7 @@ class Pipeline:
             verification_failed = None
             try:
                 prior = self.verify(proposal, plan, 'repair_verifier', True)
-                review = self.targeted(proposal, plan, prior, role='repair_special')
+                review = self.targeted(proposal, plan, prior, role='repair_targeted_verifier')
             except ParseFailure as error:
                 verification_failed = str(error)
             before = self.preservation(current, questions)
@@ -676,7 +677,7 @@ class Pipeline:
         return self._write_final(final, mode, mask)
 
     def _review_anchor(self, preanchor, composite, plan, before):
-        # B2 is an independent recheck, even if the composite equals a prior candidate.
+        # The regression check is independent, even if the composite equals a prior candidate.
         main_cache = self.local.cache
         self.local.cache = Cache(self.local.folder / 'cache' / 'anchor_review')
         trace = self.local.trace

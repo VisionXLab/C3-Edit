@@ -10,7 +10,7 @@ from .pipeline import Pipeline
 def load_pipeline(path):
     """Load YAML, resolve configured paths and validate the prompt set."""
     path = Path(path).resolve()
-    text = path.read_text()
+    text = path.read_text(encoding='utf-8')
     config = yaml.safe_load(text)
     backend = config['editor'].get('backend', DEFAULT_BACKEND)
     if backend not in SUPPORTED_BACKENDS:
@@ -44,15 +44,7 @@ def load_pipeline(path):
             directory = Path(sys.prefix) / 'share/c3edit-agent/prompts'
     if not directory.is_dir():
         raise FileNotFoundError(f'Prompt directory not found: {directory}')
-    prompts = {p.stem: p.read_text() for p in directory.glob('*.txt')}
-    # Resolve custom prompt sets exported with the earlier filenames.
-    for previous, current in {
-        'anchor_v2': 'anchor_scope_review',
-        'explicit_plan': 'instruction_enhancement_plan',
-        'progressive_plan': 'multi_step_decomposition_plan',
-    }.items():
-        if current not in prompts and previous in prompts:
-            prompts[current] = prompts.pop(previous)
+    prompts = {p.stem: p.read_text(encoding='utf-8') for p in directory.glob('*.txt')}
     required = {
         'decompose',
         'preservation_questions',

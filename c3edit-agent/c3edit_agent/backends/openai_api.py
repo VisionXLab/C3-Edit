@@ -96,7 +96,7 @@ class APIEditor(BaseEditor):
                     event['elapsed_seconds'] = time.monotonic() - started
                     if key:
                         event = json.loads(json.dumps(event).replace(key, '[REDACTED]'))
-                    with ledger.open('a') as stream:
+                    with ledger.open('a', encoding='utf-8') as stream:
                         stream.write(json.dumps(event, ensure_ascii=False) + '\n')
                 if event['status'] == 'ok':
                     break
@@ -134,5 +134,5 @@ class APIEditor(BaseEditor):
             'requested_aspect_ratio': aspect, 'returned_size': [raw.shape[1], raw.shape[0]],
             'aligned_to_condition_size': [condition.width, condition.height],
             'request_sha256': request_hash, 'response_sha256': hashlib.sha256(blob).hexdigest(),
-            'api_calls': [json.loads(s) for s in ledger.read_text().splitlines() if s],
+            'api_calls': [json.loads(s) for s in ledger.read_text(encoding='utf-8').splitlines() if s],
         }

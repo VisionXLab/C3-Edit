@@ -114,7 +114,7 @@ class RobustPlanning(unittest.TestCase):
             count = 0
             def call(self, role, *args):
                 value = super().call(role, *args)
-                if role == 'progressive_plan':
+                if role == 'multi_step_plan':
                     self.count += 1
                     value['steps' if self.count == 1 else 'preservation_questions'] = []
                 return value
@@ -122,9 +122,9 @@ class RobustPlanning(unittest.TestCase):
             backend = SplitPlanner()
             pipeline, final, trace = run(directory, backend)
             self.assertEqual(backend.count, 2)
-            self.assertFalse(trace['p4_failed'])
+            self.assertFalse(trace['multi_step_plan_failed'])
             self.assertEqual(len(trace['planning']['preservation_questions']), 3)
-            records = [j for j in trace['judgments'] if j['role'] == 'progressive_plan']
+            records = [j for j in trace['judgments'] if j['role'] == 'multi_step_plan']
             self.assertEqual(len(records), 2)
             self.assertEqual(records[-1]['logical_attempt'], 1)
             count = len(backend.calls)
@@ -138,7 +138,7 @@ class RobustPlanning(unittest.TestCase):
         class FailOnce(MockClient):
             count = 0
             def call(self, role, *args):
-                if role == 'progressive_plan':
+                if role == 'multi_step_plan':
                     self.count += 1
                     if self.count == 1:
                         self.calls.append(role)
@@ -148,25 +148,25 @@ class RobustPlanning(unittest.TestCase):
             backend = FailOnce()
             _, _, trace = run(directory, backend)
             self.assertEqual(backend.count, 2)
-            self.assertFalse(trace['p4_failed'])
-            self.assertTrue(trace['health']['planning']['progressive_plan']['valid'])
+            self.assertFalse(trace['multi_step_plan_failed'])
+            self.assertTrue(trace['health']['planning']['multi_step_plan']['valid'])
 
     def test_joint_failure_disables_both_joint_candidates_even_with_a_valid_half(self):
         class PartialOnly(MockClient):
             def call(self, role, *args):
                 value = super().call(role, *args)
-                if role == 'progressive_plan':
+                if role == 'multi_step_plan':
                     value['steps'] = []
                 return value
         with tempfile.TemporaryDirectory() as directory:
             backend = PartialOnly()
             _, _, trace = run(directory, backend)
-            self.assertEqual(backend.calls.count('progressive_plan'), 2)
-            self.assertTrue(trace['p4_failed'])
+            self.assertEqual(backend.calls.count('multi_step_plan'), 2)
+            self.assertTrue(trace['multi_step_plan_failed'])
             self.assertFalse(trace['plan_failed'])
             self.assertIsNotNone(trace['planning']['preservation_questions'])
             names = {g['name'] for g in trace['generations']}
-            self.assertNotIn('explicit_preserve', names)
+            self.assertNotIn('instruction_enhancement_preserve', names)
             self.assertFalse(any(name.startswith('step') for name in names))
             self.assertNotIn('preservation', backend.calls)
             self.assertTrue(trace['health']['degraded'])
@@ -187,12 +187,12 @@ class RobustPlanning(unittest.TestCase):
             self.assertEqual(backend.calls, ['decompose'] * 3 + ['compare'])
             self.assertEqual([g['name'] for g in trace['generations']], ['direct_0', 'direct_1'])
             self.assertTrue(trace['plan_failed'])
-            self.assertFalse(trace['p4_failed'])
+            self.assertFalse(trace['multi_step_plan_failed'])
             self.assertEqual(trace['degraded_selection']['chosen_candidate'], 'direct_1')
             self.assertEqual(trace['anchor']['mode'], 'planner_invalid')
             self.assertEqual(trace['anchor']['mask_area'], 0.0)
             self.assertEqual(trace['refocus']['status'], 'skipped_plan_failed')
-            self.assertNotIn('scores', trace['first'])
+            self.assertNotIn('scores', trace['exploration_selection'])
             self.assertEqual(final.read_bytes(),
                              (final.parent / 'candidates/direct_1.png').read_bytes())
             self.assertTrue(trace['health']['final_generated'])
@@ -261,7 +261,7 @@ class RobustPlanning(unittest.TestCase):
             _, _, after = run(directory, backend)
             self.assertIn('preservation_questions', backend.calls)
             self.assertNotIn('decompose', backend.calls)
-            self.assertNotIn('progressive_plan', backend.calls)
+            self.assertNotIn('multi_step_plan', backend.calls)
             self.assertTrue(after['health']['planning']['preservation_questions']['valid'])
             self.assertFalse(after['health']['degraded'])
 

@@ -10,6 +10,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from c3edit_agent.errors import PendingCase
 from c3edit_agent.health import counts as health_counts
 from c3edit_agent.runner import load_pipeline
 from c3edit_agent.utils import write
@@ -53,18 +54,18 @@ def run_case(pipeline, row):
         status.update(complete=True, final_path=str(result))
         if exported:
             status['edited_path'] = exported
-    except BaseException as error:
+    except (Exception, PendingCase) as error:
         status.update(complete=False, error_type=type(error).__name__, error=str(error))
     folder = Path(pipeline.config['output_dir']) / str(normalized['id'])
     saved = [p for p in (folder / 'trajectory.json', folder / 'trajectory.pending.json')
              if p.exists()]
     if saved:
         latest = max(saved, key=lambda p: (p.stat().st_mtime_ns, p.name == 'trajectory.json'))
-        trace = json.loads(latest.read_text())
+        trace = json.loads(latest.read_text(encoding='utf-8'))
         status.update(
             health=trace.get('health'),
             plan_failed=trace.get('plan_failed', False),
-            p4_failed=trace.get('p4_failed', False),
+            multi_step_plan_failed=trace.get('multi_step_plan_failed', False),
         )
     status.update(
         elapsed_seconds=time.monotonic() - start,

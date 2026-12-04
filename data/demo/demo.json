@@ -6,7 +6,7 @@
     "source": "docci",
     "difficulty_score": 1.5,
     "difficulty_level": "easy",
-    "scene_level": "easy",
+    "scene_level": "L1",
     "operations_num": 1,
     "constraints_num": 1,
     "parsed_output": {
@@ -36,7 +36,7 @@
     "source": "opengpt4o",
     "difficulty_score": 1.5,
     "difficulty_level": "easy",
-    "scene_level": "easy",
+    "scene_level": "L1",
     "operations_num": 1,
     "constraints_num": 1,
     "parsed_output": {
@@ -66,7 +66,7 @@
     "source": "openimages",
     "difficulty_score": 6.0,
     "difficulty_level": "medium",
-    "scene_level": "easy",
+    "scene_level": "L1",
     "operations_num": 3,
     "constraints_num": 6,
     "parsed_output": {
@@ -117,7 +117,7 @@
     "source": "docci",
     "difficulty_score": 6.0,
     "difficulty_level": "medium",
-    "scene_level": "medium",
+    "scene_level": "L2",
     "operations_num": 3,
     "constraints_num": 2,
     "parsed_output": {
@@ -165,7 +165,7 @@
     "source": "sa1b",
     "difficulty_score": 15.0,
     "difficulty_level": "hard",
-    "scene_level": "hard",
+    "scene_level": "L3",
     "operations_num": 4,
     "constraints_num": 7,
     "parsed_output": {
@@ -225,7 +225,7 @@
     "source": "sharegpt4o",
     "difficulty_score": 15.75,
     "difficulty_level": "hard",
-    "scene_level": "medium",
+    "scene_level": "L2",
     "operations_num": 6,
     "constraints_num": 9,
     "parsed_output": {
@@ -303,7 +303,7 @@
     "source": "sa1b",
     "difficulty_score": 23.0,
     "difficulty_level": "extreme",
-    "scene_level": "hard",
+    "scene_level": "L3",
     "operations_num": 7,
     "constraints_num": 9,
     "parsed_output": {
@@ -390,7 +390,7 @@
     "source": "docci",
     "difficulty_score": 23.0,
     "difficulty_level": "extreme",
-    "scene_level": "hard",
+    "scene_level": "L3",
     "operations_num": 7,
     "constraints_num": 9,
     "parsed_output": {

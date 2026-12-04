@@ -263,7 +263,7 @@ def _http_request(
         raise
 
 
-def call_gemini(
+def call_mllm(
     *,
     image_paths: list[Path],
     prompt: str,
@@ -271,7 +271,7 @@ def call_gemini(
 ) -> dict[str, Any]:
     if not image_paths:
         raise ValueError("At least one grounding image is required")
-    api_key_env = str(config.get("api_key_env", "GEMINI_API_KEY"))
+    api_key_env = str(config.get("api_key_env", "OPENAI_API_KEY"))
     api_key = os.environ.get(api_key_env)
     if not api_key:
         raise RuntimeError(f"Missing API key: set {api_key_env}")
@@ -394,7 +394,7 @@ def _ground_images(
 
     with Image.open(target_image_path) as image:
         width, height = image.size
-    response = call_gemini(
+    response = call_mllm(
         image_paths=image_paths, prompt=prompt, config=config
     )
     if response["call_status"] == "ok":

@@ -4,7 +4,7 @@ C³-Edit Agent is a training-free agent for complex instruction-guided image edi
 
 ## Installation
 
-Use Python 3.11 with PyTorch matched to your CUDA environment, then install the package and SAM 2.1:
+Use Python 3.11 and install PyTorch matched to your CUDA environment (tested with `torch==2.11.0` and `torchvision==0.26.0`), then install the package and SAM 2.1:
 
 ```bash
 cd c3edit-agent
@@ -12,14 +12,15 @@ pip install -e .
 pip install 'git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4'
 ```
 
-Download the SAM 2.1 Hiera Large checkpoint:
+Download the SAM 2.1 Hiera Large checkpoint into the repository-level `weights/` directory (shared with `evaluation/`):
 
 ```bash
 mkdir -p ../weights
-curl -fL https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt   -o ../weights/sam2.1_hiera_large.pt
+curl -fL https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt \
+  -o ../weights/sam2.1_hiera_large.pt
 ```
 
-For the default local backend, download the **Qwen-Image-2.1-Turbo** weights into `../weights/Qwen-Image-2.1-Turbo` (or update `editor.model_path` in your config).
+For the default local backend, download the **Qwen-Image-2.1-Turbo** weights into `../weights/Qwen-Image-2.1-Turbo` (or update `editor.model_path` in your config). Relative paths in the configs are resolved from the config file's directory, so `configs/*.yaml` refer to these locations as `../../weights/...`.
 
 ## Backends & Configuration
 
@@ -59,21 +60,34 @@ export IMAGE_API_KEY="your_image_api_key_here"
 
 ```bash
 # Run on the bundled 8-case demo
-python scripts/run_batch.py   --config configs/default.local.yaml   --inputs ../data/demo/demo.json
+python scripts/run_batch.py \
+  --config configs/default.local.yaml \
+  --inputs ../data/demo/demo.json
 
 # Run a subset of the full 1,300-case benchmark
-python scripts/run_batch.py   --config configs/default.local.yaml   --inputs ../data/c3_edit_bench.json   --image-root ../data   --limit 10
+python scripts/run_batch.py \
+  --config configs/default.local.yaml \
+  --inputs ../data/c3_edit_bench.json \
+  --limit 10
 ```
 
-Optional filters: `--ids 1,3,187` or `--limit N`.
+Optional filters: `--ids 1,3,187` or `--limit N`. Relative image paths are resolved from the input JSON's directory (override with `--image-root`).
+
+Re-running the same command resumes each case from the generations and judgments cached in `<output_dir>/<case_id>/`. Use a new `output_dir` whenever you change the backend, model, or prompts.
 
 ### Single-Image Inference
 
 ```bash
-python scripts/run_single.py   --config configs/default.local.yaml   --image ../data/demo/images/001_easy.jpg   --instruction "Replace the bottom pinkish pearl on the left earring with a fully transparent glass sphere containing a tiny floating gold star."   --case-id 1
+python scripts/run_single.py \
+  --config configs/default.local.yaml \
+  --image ../data/demo/images/001_easy.jpg \
+  --instruction "Replace the bottom pinkish pearl on the left earring with a fully transparent glass sphere containing a tiny floating gold star." \
+  --case-id 1
 ```
 
 ## Output Structure
+
+The default `output_dir` is `outputs/c3edit_agent/` at the repository root.
 
 ```text
 <output_dir>/

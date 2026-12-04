@@ -1,11 +1,11 @@
-"""Grounding precedes global-scope skip, except progressive lineage."""
+"""Grounding precedes global-scope skip, except multi-step lineage."""
 
 from .compositing import feather_composite
 
 
 def mode(lineage, plan, grounding=None, mask=None, mask_error=False):
-    if lineage == 'progressive':
-        return 'progressive_lineage'
+    if lineage == 'multi_step':
+        return 'multi_step_lineage'
     if (
         plan and plan.get('status', 'ok') == 'ok' and any(
             (e['scope'] == 'global' for e in plan['edits'])

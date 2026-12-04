@@ -159,7 +159,7 @@ def _call_judge(
     schema: dict[str, Any],
     system_prompt: bool = False,
 ) -> dict[str, Any]:
-    api_key_env = str(config.get("api_key_env", "GEMINI_API_KEY"))
+    api_key_env = str(config.get("api_key_env", "OPENAI_API_KEY"))
     api_key = os.environ.get(api_key_env)
     if not api_key:
         return {
@@ -650,6 +650,3 @@ def evaluate_tap(
         "attempts": response.get("attempts", 0),
     }
 
-
-# Python entry point used by metrics_v3 callers.
-evaluate_edit_consistency = evaluate_tap

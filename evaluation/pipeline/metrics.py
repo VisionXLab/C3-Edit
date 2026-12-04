@@ -73,9 +73,3 @@ def compute_non_target_consistency(
         "ssim": masked_ssim(source, edited, non_target_mask),
     }
 
-
-class MetricComputer:
-    """Adapter for callers using the original class-based API."""
-
-    def compute(self, source: np.ndarray, edited: np.ndarray, nonedit_mask: np.ndarray):
-        return compute_non_target_consistency(source, edited, nonedit_mask)

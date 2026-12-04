@@ -1,4 +1,4 @@
-"""Four planning calls, with independently retained valid progressive parts."""
+"""Four planning calls, with independently retained valid multi-step parts."""
 
 from .validation import planner_result, partial_plan
 from .llm_client import ParseFailure
@@ -26,24 +26,24 @@ def question_result(data):
 
 
 def enhancement_result(data):
-    edits, keep = (data.get('p3_edits'), data.get('keep_list'))
+    edits, keep = (data.get('enhanced_edits'), data.get('keep_list'))
     if (
         not isinstance(edits, list) or not 1 <= len(edits) <= 12 or any(
             (not isinstance(s, str) or not s.strip() for s in edits)
         )
     ):
-        raise ValueError('Invalid explicit edits')
+        raise ValueError('Invalid enhanced edits')
     if (
         not isinstance(keep, list) or len(keep) > 6 or any(
             (not isinstance(s, str) or not s.strip() for s in keep)
         )
     ):
         raise ValueError('Invalid keep_list')
-    return {'p3_edits': [s.strip() for s in edits], 'keep_list': [s.strip() for s in keep]}
+    return {'enhanced_edits': [s.strip() for s in edits], 'keep_list': [s.strip() for s in keep]}
 
 
 def enhanced_instruction(edits):
-    # Period is intentional; progressive multi-edit instructions use a colon.
+    # Period is intentional; multi-step instructions use a colon.
     return 'Apply all of the following edits to the image.\n' + '\n'.join(
         (f'{i}. {e}' for i, e in enumerate(edits, 1))
     )
@@ -137,13 +137,13 @@ def plan(client, prompts, source, instruction):
                          'error': decomposition_errors[-1]}
         _record(client, 'decompose', status='failed', valid=False,
                 logical_attempts=3, errors=decomposition_errors)
-        for role in ('preservation_questions', 'explicit_plan', 'progressive_plan'):
+        for role in ('preservation_questions', 'instruction_enhancement_plan', 'multi_step_plan'):
             _record(client, role, status='not_run_plan_failed', valid=None)
         return {
             'decomposition': decomposition, 'early_questions': [],
-            'explicit_plan': {'status': 'not_run_plan_failed', 'p3_edits': [], 'keep_list': []},
-            'explicit_instruction': instruction, 'preservation_questions': None, 'steps': None,
-            'plan_failed': True, 'p4_failed': False,
+            'instruction_enhancement_plan': {'status': 'not_run_plan_failed', 'enhanced_edits': [], 'keep_list': []},
+            'enhanced_instruction': instruction, 'preservation_questions': None, 'steps': None,
+            'plan_failed': True, 'multi_step_plan_failed': False,
             'degradation_reason': 'decomposition_invalid_after_retries',
         }
     _record(client, 'decompose', status='valid', valid=True,
@@ -160,21 +160,21 @@ def plan(client, prompts, source, instruction):
         early = []
         _record(client, 'preservation_questions', status='failed', valid=False, error=str(error))
     try:
-        explicit = _request(
-            client, 'explicit_plan',
+        enhancement = _request(
+            client, 'instruction_enhancement_plan',
             render_instruction_enhancement(prompts['instruction_enhancement_plan'], instruction, decomposition, early),
             source, enhancement_result, cache_accept=lambda value: _valid(enhancement_result, value),
         )
-        text = enhanced_instruction(explicit['p3_edits'])
-        _record(client, 'explicit_plan', status='valid', valid=True)
+        text = enhanced_instruction(enhancement['enhanced_edits'])
+        _record(client, 'instruction_enhancement_plan', status='valid', valid=True)
     except ParseFailure as error:
         text = ('Apply all of the following edits to the image:\n' + '\n'.join(
             f"{i}. {edit['explicit_text']}" for i, edit in enumerate(decomposition['edits'], 1)
         )) if decomposition['edits'] else instruction
-        explicit = {'status': 'failed', 'p3_edits': [], 'keep_list': []}
-        _record(client, 'explicit_plan', status='fallback', valid=False, error=str(error))
+        enhancement = {'status': 'failed', 'enhanced_edits': [], 'keep_list': []}
+        _record(client, 'instruction_enhancement_plan', status='fallback', valid=False, error=str(error))
     combined = {'preservation_questions': None, 'steps': None}
-    progressive_prompt = render_multi_step_decomposition(prompts['multi_step_decomposition_plan'], instruction, decomposition)
+    multi_step_prompt = render_multi_step_decomposition(prompts['multi_step_decomposition_plan'], instruction, decomposition)
     ids = [edit['id'] for edit in decomposition['edits']]
 
     def complete_response(value):
@@ -188,7 +188,7 @@ def plan(client, prompts, source, instruction):
     for attempt in range(2):
         try:
             data = _request(
-                client, 'progressive_plan', progressive_prompt, source, lambda value: value,
+                client, 'multi_step_plan', multi_step_prompt, source, lambda value: value,
                 attempt=attempt, fresh=attempt > 0, cache_accept=complete_response,
             )
             parts = partial_plan(data, ids)
@@ -201,20 +201,20 @@ def plan(client, prompts, source, instruction):
         except ParseFailure as error:
             joint_errors.append({'logical_attempt': attempt, 'parse_error': str(error)})
         complete = all(value is not None for value in combined.values())
-        _record(client, 'progressive_plan', status='valid' if complete else 'retrying',
+        _record(client, 'multi_step_plan', status='valid' if complete else 'retrying',
                 valid=True if complete else None, logical_attempts=attempt + 1,
                 preservation_valid=combined['preservation_questions'] is not None,
                 steps_valid=combined['steps'] is not None, errors=list(joint_errors))
         if complete:
             if attempt:
-                _remember(client, 'progressive_plan', progressive_prompt, source, combined)
+                _remember(client, 'multi_step_plan', multi_step_prompt, source, combined)
             break
     if not complete:
-        _record(client, 'progressive_plan', status='failed', valid=False,
+        _record(client, 'multi_step_plan', status='failed', valid=False,
                 logical_attempts=2,
                 preservation_valid=combined['preservation_questions'] is not None,
                 steps_valid=combined['steps'] is not None, errors=joint_errors)
     return {
-        'decomposition': decomposition, 'early_questions': early, 'explicit_plan': explicit,
-        'explicit_instruction': text, **combined, 'plan_failed': False, 'p4_failed': not complete,
+        'decomposition': decomposition, 'early_questions': early, 'instruction_enhancement_plan': enhancement,
+        'enhanced_instruction': text, **combined, 'plan_failed': False, 'multi_step_plan_failed': not complete,
     }

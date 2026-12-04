@@ -1,6 +1,7 @@
 """Role-specific request protocols; reasoning strength is always service default."""
 
 import base64
+import hashlib
 import io
 import json
 import os
@@ -122,7 +123,7 @@ class Client:
                 'prompt': prompt,
                 'prompt_sha256': digest(prompt),
                 'image_pixels_sha256': [
-                    __import__('hashlib').sha256(im.tobytes()).hexdigest() for im in images
+                    hashlib.sha256(im.tobytes()).hexdigest() for im in images
                 ],
                 'request_sha256': digest(payload),
                 'model': api['model'],

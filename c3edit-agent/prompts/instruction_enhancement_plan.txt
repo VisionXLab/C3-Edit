@@ -24,4 +24,4 @@ one specific thing and its original appearance, e.g. "the standing man on the le
 white sleeve stripes". Do not include anything that the edits ask to change.
 
 Return ONLY a JSON object:
-{"p3_edits": ["...", "..."], "keep_list": ["...", "..."]}
+{"enhanced_edits": ["...", "..."], "keep_list": ["...", "..."]}

@@ -41,8 +41,7 @@ def asset_is_complete(
 ) -> bool:
     status = asset.get("status")
     if save_mode == "case":
-        if status in {"grounding_error", "not_found"}:
-            return True
+        # Grounding errors are not final: rerunning retries those cases.
         if status != "ok":
             return False
         mask_path = asset.get("mask_path")
@@ -113,7 +112,8 @@ def main() -> None:
         else resolve_path(root, benchmark_config["source_masks_dir"])
     )
     benchmark_root = manifest_path.parent
-    asset_root = source_masks_dir.parent
+    # mask_path entries in manifest.jsonl are relative to source_masks_dir.
+    asset_root = source_masks_dir
     source_masks_dir.mkdir(parents=True, exist_ok=True)
     grounding_dir = source_masks_dir / "grounding"
     grounding_dir.mkdir(parents=True, exist_ok=True)
@@ -195,7 +195,13 @@ def main() -> None:
                 total=len(futures),
                 desc="source grounding",
             ):
-                case_id, result = future.result()
+                case_id = futures[future]
+                try:
+                    _, result = future.result()
+                except Exception as exc:
+                    # Record a grounding error for this case; rerunning retries it.
+                    print(f"[prepare-source] case {case_id} failed: {exc!r}", flush=True)
+                    result = {"call_status": "error", "error": repr(exc)}
                 groundings[case_id] = result
 
     segmenter = SAM2Segmenter(config["sam2"], root)

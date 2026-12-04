@@ -5,5 +5,5 @@ opencv-python-headless==4.10.0.84
 scikit-image>=0.24
 torch>=2.5
 torchvision
-SAM-2
+# SAM 2.1 is installed from GitHub; see README.md.
 tqdm>=4.67

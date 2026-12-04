@@ -40,9 +40,9 @@ class MockClient:
                     } for i in range(3)
                 ]
             }
-        elif role == 'explicit_plan':
-            data = {'p3_edits': ['Make the cube red.'], 'keep_list': ['the cube shape']}
-        elif role == 'progressive_plan':
+        elif role == 'instruction_enhancement_plan':
+            data = {'enhanced_edits': ['Make the cube red.'], 'keep_list': ['the cube shape']}
+        elif role == 'multi_step_plan':
             data = {
                 'preservation_questions': [
                     {
@@ -244,7 +244,7 @@ class PipelineTest(unittest.TestCase):
             trace = json.loads((folder / 'trajectory.json').read_text())
             self.assertEqual(trace['anchor_review']['decision'], 'revert_regress')
             self.assertEqual(client.calls.count('anchor_ground'), 1)
-            chosen = trace['second']['chosen_candidate']
+            chosen = trace['refinement_selection']['chosen_candidate']
             self.assertEqual(final.read_bytes(), (folder / 'candidates' / (chosen + '.png')).read_bytes())
 
     def repair_run(self, fail):
@@ -264,7 +264,7 @@ class PipelineTest(unittest.TestCase):
         trace, calls = self.repair_run(False)
         self.assertTrue(trace['repair'][0]['accepted'])
         self.assertEqual(trace['repair'][1]['reason'], 'skipped_no_target')
-        self.assertIn('refocus_0', trace['second']['scores'])
+        self.assertIn('refocus_0', trace['refinement_selection']['scores'])
 
     def test_failed_repair_verification_still_checks_preservation(self):
         trace, calls = self.repair_run(True)

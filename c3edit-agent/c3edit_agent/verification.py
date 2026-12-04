@@ -1,7 +1,7 @@
 """Prompt rendering and injectable candidate judgment."""
 
 from .validation import checks, requirements, verify_result, score
-from .selection import category, special_result, answer_map
+from .selection import category, targeted_result, answer_map
 from .errors import ParseFailure
 PLACEHOLDER = '{CHECKLIST_ITEMS}'
 
@@ -64,7 +64,7 @@ def targeted(
     plan,
     prior,
     enabled=True,
-    role='special',
+    role='targeted_verifier',
     *,
     strict_parse=False
 ):
@@ -77,7 +77,7 @@ def targeted(
                 role,
                 render_checks(prompts['targeted'], instruction, plan, focused),
                 [source, image],
-                lambda d: special_result(d, focused)
+                lambda d: targeted_result(d, focused)
             )
             evidence = data['results']
             answers.update({str(r['id']): r['answer'] for r in evidence})

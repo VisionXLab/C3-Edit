@@ -151,10 +151,29 @@ class SAM2Segmenter:
         return output
 
 
+def resolve_asset_path(
+    mask_path: str | Path, masks_dir: Path, root: Path
+) -> Path:
+    """Resolve a source-mask path from manifest.jsonl.
+
+    Relative paths are resolved against the directory containing
+    manifest.jsonl (``masks_dir``); paths relative to the config directory
+    (``root``) are also accepted.
+    """
+    path = Path(mask_path)
+    if path.is_absolute():
+        return path
+    for candidate in (masks_dir / path, root / path):
+        if candidate.exists():
+            return candidate
+    return masks_dir / path
+
+
 def source_mask_from_asset(
     asset: dict[str, Any],
     *,
     root: Path,
+    masks_dir: Path,
     height: int,
     width: int,
 ) -> np.ndarray:
@@ -169,4 +188,6 @@ def source_mask_from_asset(
             "Localized source asset is missing mask_path: "
             f"id={asset.get('id')} op={asset.get('operation_idx')}"
         )
-    return read_mask(root / mask_path, height, width)
+    return read_mask(
+        resolve_asset_path(mask_path, masks_dir, root), height, width
+    )

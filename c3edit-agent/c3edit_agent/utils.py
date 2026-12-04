@@ -59,9 +59,10 @@ def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     with _write_lock:
         temp = path.with_suffix('.tmp')
-        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, default=convert) + '\n')
+        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, default=convert) + '\n',
+                        encoding='utf-8')
         temp.replace(path)
 
 
 def read(path):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding='utf-8'))

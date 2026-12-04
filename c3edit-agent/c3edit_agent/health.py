@@ -1,7 +1,7 @@
 """Trajectory health accounting, separate from editing quality and decision rules."""
 from collections import Counter
 
-PLANNING_ROLES = ('decompose', 'preservation_questions', 'explicit_plan', 'progressive_plan')
+PLANNING_ROLES = ('decompose', 'preservation_questions', 'instruction_enhancement_plan', 'multi_step_plan')
 
 
 def initial():
@@ -30,7 +30,7 @@ def refresh(trace):
                if state.get('valid') is False]
     if trace.get('plan_failed'):
         reasons.append('direct_only_after_decomposition_failure')
-    if trace.get('p4_failed'):
+    if trace.get('multi_step_plan_failed'):
         reasons.append('joint_planning_incomplete')
     extra = trace.get('degraded_selection', {}).get('degradation_reason')
     if extra:
@@ -44,7 +44,7 @@ def counts(records):
     """Aggregate per-case outcomes without excluding degraded final images."""
     result = {
         'cases': len(records), 'health_available': 0, 'final_generated': 0,
-        'plan_failed': 0, 'p4_failed': 0, 'degraded': 0, 'parsed_lenient': 0,
+        'plan_failed': 0, 'multi_step_plan_failed': 0, 'degraded': 0, 'parsed_lenient': 0,
         'api_any_success': 0, 'api_all_attempts_succeeded': 0,
         'api_parse_error_attempts': 0, 'api_transport_error_attempts': 0,
         'planning': {role: {'valid': 0, 'invalid': 0, 'not_completed': 0}
@@ -53,7 +53,7 @@ def counts(records):
     for record in records:
         health = record.get('health')
         result['plan_failed'] += bool(record.get('plan_failed'))
-        result['p4_failed'] += bool(record.get('p4_failed'))
+        result['multi_step_plan_failed'] += bool(record.get('multi_step_plan_failed'))
         if not health:
             continue
         result['health_available'] += 1

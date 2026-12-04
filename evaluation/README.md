@@ -19,9 +19,12 @@ Use a Python environment with PyTorch and torchvision matched to your GPU, then 
 cd evaluation
 pip install 'git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4'
 pip install -r requirements.txt
-mkdir -p weights
-curl -fL https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt   -o weights/sam2.1_hiera_large.pt
+mkdir -p ../weights
+curl -fL https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt \
+  -o ../weights/sam2.1_hiera_large.pt
 ```
+
+The checkpoint lives in the repository-level `weights/` directory (shared with `c3edit-agent/`); relative paths in `configs/*.yaml` are resolved from the config file's directory.
 
 ## Evaluate a Model
 
@@ -38,12 +41,16 @@ export OPENAI_API_KEY="your_api_key_here"
 ```bash
 # Quick check on the bundled 8-case demo
 cp configs/demo.yaml configs/demo.local.yaml
-CONFIG=configs/demo.local.yaml bash scripts/evaluate.sh   /path/to/edited_images /path/to/demo_results
+CONFIG=configs/demo.local.yaml bash scripts/evaluate.sh \
+  /path/to/edited_images /path/to/demo_results
 
 # Full 1,300-case benchmark evaluation
 cp configs/config.yaml configs/config.local.yaml
-CONFIG=configs/config.local.yaml bash scripts/evaluate.sh   /path/to/edited_images /path/to/full_results
+CONFIG=configs/config.local.yaml bash scripts/evaluate.sh \
+  /path/to/edited_images /path/to/full_results
 ```
+
+Re-running the same command reuses cached grounding, mask, and judge results whose inputs (images, prompt, judge settings) are unchanged, and retries cases that previously failed. Pass `--overwrite` to recompute everything.
 
 ### Useful Options
 
@@ -56,9 +63,9 @@ Append CLI flags directly to `bash scripts/evaluate.sh`:
 
 ## Inputs & Source Masks
 
-- **Benchmark JSON**: Each entry contains `id`, `mapping_id`, `img_path`, `difficulty_level`, `final_instruction`, `parsed_output.edit_plan`, `check_question`, `source_mask`, and `force_full_image_mask`.
-- **Source Masks**: If `source_masks_dir/manifest.jsonl` is present, the evaluator loads mask paths from it; otherwise it automatically resolves each record's `source_mask` field directly relative to the benchmark JSON directory (or `source_masks_dir`). For custom datasets without precomputed source masks, run `bash scripts/prepare_source_masks.sh`.
-- **Full-Image Edits**: Tasks with `force_full_image_mask: true` bypass localization, evaluate TAP on full native images, and mark NTC inapplicable.
+- **Benchmark JSON**: Each entry contains `id`, `mapping_id`, `img_path`, `difficulty_level`, `scene_level` (`L1`–`L4`), `final_instruction`, `parsed_output.edit_plan`, `check_question`, `source_mask`, and `force_full_image_mask`.
+- **Source Masks**: If `source_masks_dir/manifest.jsonl` is present, the evaluator loads mask paths from it (`mask_path` entries are relative to the manifest's directory); otherwise it automatically resolves each record's `source_mask` field relative to the benchmark JSON directory (or `source_masks_dir`). For custom datasets without precomputed source masks, run `bash scripts/prepare_source_masks.sh`.
+- **Full-Image Edits**: `force_full_image_mask: true` marks edits expected to cause image-wide visual effects (e.g., removing a light source changes the global illumination). These tasks bypass localization, evaluate TAP on full native images, and mark NTC inapplicable.
 
 ## Outputs
 
@@ -72,7 +79,9 @@ Append CLI flags directly to `bash scripts/evaluate.sh`:
 Recompute summary statistics from an existing `metrics.csv` without API calls:
 
 ```bash
-python pipeline/metrics_statistics.py   --manifest ../../data/c3_edit_bench.json   --metrics-csv /path/to/results/metrics.csv
+python pipeline/metrics_statistics.py \
+  --manifest ../data/c3_edit_bench.json \
+  --metrics-csv /path/to/results/metrics.csv
 ```
 
 ## Tests

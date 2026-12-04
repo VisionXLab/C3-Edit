@@ -16,13 +16,6 @@ from typing import Any
 LEVELS = {"easy": "Easy", "medium": "Medium", "hard": "Hard", "extreme": "Extreme"}
 METRICS = ("ISR", "SIA", "TAP", "PSNR", "SSIM")
 
-LEGACY_COLUMNS = {
-    "tap_status": "edit_consistency_status",
-    "tap_score": "edit_consistency_score",
-    "ntc_status": "nonedit_status",
-}
-
-
 def build_statistics(
     rows: list[dict[str, Any]],
     records: list[dict[str, Any]],
@@ -35,11 +28,6 @@ def build_statistics(
     seen: set[int] = set()
     cases = []
     for row in rows:
-        # Normalize historical metrics_v3 CSV headers at the input boundary.
-        row = dict(row)
-        for current, previous in LEGACY_COLUMNS.items():
-            if current not in row and previous in row:
-                row[current] = row[previous]
         case_id = int(row["id"])
         if case_id in seen:
             raise ValueError(f"Duplicate CSV ID: {case_id}")
@@ -100,8 +88,8 @@ def build_statistics(
     groups["Overall"] = aggregate(cases)
     return {
         "schema_version": 3,
-        "manifest": str(manifest_path.resolve()),
-        "metrics_csv": str(metrics_path.resolve()),
+        "manifest": manifest_path.name,
+        "metrics_csv": metrics_path.name,
         "manifest_cases": len(records),
         "evaluated_cases": len(rows),
         "level_mapping": LEVELS,

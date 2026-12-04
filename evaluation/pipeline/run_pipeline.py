@@ -18,6 +18,7 @@ from masks import (
     SAM2Segmenter,
     dilate_mask,
     resize_mask,
+    resolve_asset_path,
     source_mask_from_asset,
 )
 from metrics import align_edited_image, compute_non_target_consistency
@@ -34,7 +35,6 @@ from utils import (
     read_mask,
     read_rgb,
     resolve_path,
-    resolve_judge_prompt,
     resolve_source_image,
     save_mask,
     select_records,
@@ -287,8 +287,6 @@ def main() -> None:
         action="store_true",
         help="Build judge inputs without making judge API requests.",
     )
-    parser.add_argument("--disable-edit-consistency", dest="disable_tap",
-                        action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.grounding_timeout is not None and args.grounding_timeout < 1:
         parser.error("--grounding-timeout must be positive")
@@ -321,7 +319,7 @@ def main() -> None:
         )
 
     judges_config = config.get("judges", {})
-    tap_config = judges_config.get("tap", judges_config.get("edit_consistency", {}))
+    tap_config = judges_config.get("tap", {})
     instruction_config = judges_config.get("instruction_following", {})
     tap_enabled = bool(tap_config.get("enabled", True)) and not (
         args.disable_tap
@@ -331,7 +329,7 @@ def main() -> None:
     ) and not args.disable_instruction_following
     if (
         instruction_enabled
-        and instruction_config.get("protocol", "full_checklist") not in ("full_checklist", "v3")
+        and instruction_config.get("protocol", "full_checklist") != "full_checklist"
     ):
         raise ValueError(
             "Only the full_checklist instruction-following protocol is supported"
@@ -437,7 +435,7 @@ def main() -> None:
     instruction_executor: ThreadPoolExecutor | None = None
     instruction_future = None
     if instruction_enabled:
-        instruction_prompt_path = resolve_judge_prompt(
+        instruction_prompt_path = resolve_path(
             root, instruction_config["prompt"]
         )
         instruction_prompt = instruction_prompt_path.read_text(
@@ -523,7 +521,9 @@ def main() -> None:
                 unavailable[case_id] = "source_mask_not_ready"
                 continue
             mask_path = asset.get("mask_path")
-            if not mask_path or not (root / mask_path).exists():
+            if not mask_path or not resolve_asset_path(
+                mask_path, source_masks_dir, root
+            ).exists():
                 unavailable[case_id] = "source_mask_not_ready"
                 continue
         else:
@@ -584,7 +584,13 @@ def main() -> None:
                 total=len(futures),
                 desc="edited grounding",
             ):
-                case_id, result = future.result()
+                case_id = futures[future]
+                try:
+                    _, result = future.result()
+                except Exception as exc:
+                    # Record the failure for this case and keep evaluating the others.
+                    print(f"[grounding] case {case_id} failed: {exc!r}", flush=True)
+                    result = {"call_status": "error", "error": repr(exc)}
                 edited_groundings[case_id] = result
 
     segmenter = SAM2Segmenter(config["sam2"], root)
@@ -828,6 +834,7 @@ def main() -> None:
                 source_mask = source_mask_from_asset(
                     source_asset,
                     root=root,
+                    masks_dir=source_masks_dir,
                     height=source_height,
                     width=source_width,
                 )
@@ -854,6 +861,7 @@ def main() -> None:
                     source_mask = source_mask_from_asset(
                         source_asset,
                         root=root,
+                        masks_dir=source_masks_dir,
                         height=source_height,
                         width=source_width,
                     )
@@ -942,11 +950,10 @@ def main() -> None:
                 )
 
     tap_results_path = output_dir / "tap.jsonl"
-    cache_path = tap_results_path if tap_results_path.exists() else output_dir / "edit_consistency.jsonl"
-    tap_results = rows_by_id(cache_path)
+    tap_results = rows_by_id(tap_results_path)
     tap_job_ids: set[int] = set()
     if tap_enabled:
-        tap_prompt_path = resolve_judge_prompt(root, tap_config["prompt"])
+        tap_prompt_path = resolve_path(root, tap_config["prompt"])
         tap_prompt = tap_prompt_path.read_text(encoding="utf-8")
         tap_jobs = []
         for (

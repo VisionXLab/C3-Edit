@@ -6,7 +6,7 @@ from .openai_api import APIEditor
 from .qwen_local import QwenEditorPool
 
 DEFAULT_BACKEND = 'qwen_local'
-SUPPORTED_BACKENDS = ('qwen_local', 'flux_local', 'openai_api', 'openrouter_images')
+SUPPORTED_BACKENDS = ('qwen_local', 'flux_local', 'openai_api')
 
 
 def create_editor(config):
@@ -15,7 +15,7 @@ def create_editor(config):
         return QwenEditorPool(config)
     if backend == 'flux_local':
         return FluxLocalEditor(config)
-    if backend in ('openai_api', 'openrouter_images'):
+    if backend == 'openai_api':
         return APIEditor(config)
     raise ValueError(f'Unknown editor backend: {backend}')
 

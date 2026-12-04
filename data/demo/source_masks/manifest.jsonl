@@ -1,7 +1,7 @@
-{"id": 1, "mapping_id": "d444b0459c570b21", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/001_easy_source_mask.png"}
-{"id": 3, "mapping_id": "89b2c9f9f4b6495f", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/003_easy_source_mask.png"}
-{"id": 187, "mapping_id": "fb64b08eefcf04f4", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/187_medium_source_mask.png"}
-{"id": 189, "mapping_id": "479ca01c2273c206", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/189_medium_source_mask.png"}
-{"id": 659, "mapping_id": "055f49685487b361", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/659_hard_source_mask.png"}
-{"id": 693, "mapping_id": "1a90159fcb5f2570", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/693_hard_source_mask.png"}
-{"id": 1016, "mapping_id": "f694ef721b602d0d", "save_mode": "case", "status": "ok", "mask_path": "../../data/demo/source_masks/1016_extreme_source_mask.png"}
+{"id": 1, "mapping_id": "d444b0459c570b21", "save_mode": "case", "status": "ok", "mask_path": "001_easy_source_mask.png"}
+{"id": 3, "mapping_id": "89b2c9f9f4b6495f", "save_mode": "case", "status": "ok", "mask_path": "003_easy_source_mask.png"}
+{"id": 187, "mapping_id": "fb64b08eefcf04f4", "save_mode": "case", "status": "ok", "mask_path": "187_medium_source_mask.png"}
+{"id": 189, "mapping_id": "479ca01c2273c206", "save_mode": "case", "status": "ok", "mask_path": "189_medium_source_mask.png"}
+{"id": 659, "mapping_id": "055f49685487b361", "save_mode": "case", "status": "ok", "mask_path": "659_hard_source_mask.png"}
+{"id": 693, "mapping_id": "1a90159fcb5f2570", "save_mode": "case", "status": "ok", "mask_path": "693_hard_source_mask.png"}
+{"id": 1016, "mapping_id": "f694ef721b602d0d", "save_mode": "case", "status": "ok", "mask_path": "1016_extreme_source_mask.png"}

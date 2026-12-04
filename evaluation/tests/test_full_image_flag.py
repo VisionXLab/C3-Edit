@@ -1,4 +1,4 @@
-"""Offline integration checks for annotation routing and legacy compatibility."""
+"""Offline integration checks for force_full_image_mask annotation routing."""
 import csv
 import json
 from pathlib import Path
@@ -17,7 +17,7 @@ from utils import load_benchmark
 
 
 class FullImageFlagTests(unittest.TestCase):
-    def run_fixture(self, flag=True, mixed=False, legacy_config=False):
+    def run_fixture(self, flag=True, mixed=False, grounding_error=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/'edited').mkdir()
@@ -43,10 +43,10 @@ class FullImageFlagTests(unittest.TestCase):
             config=dict(benchmark=dict(manifest='benchmark.json',source_dir='.',source_masks_dir='masks'),
                 grounding=dict(edited_prompt='prompt.md',workers=1),sam2=dict(model_config='test',checkpoint='test'),mask=dict(save_mode='case'),
                 judges=dict(tap=dict(prompt='prompt.md'),instruction_following=dict(prompt='prompt.md')))
-            if legacy_config:
-                config['judges']['edit_consistency'] = config['judges'].pop('tap')
             (root/'config.yaml').write_text(yaml.safe_dump(config))
             def grounding(**kwargs):
+                if grounding_error:
+                    raise ConnectionResetError('simulated transport failure')
                 return dict(call_status='ok',image_sha256='test',source_image_sha256='test',prompt_sha256='test',operation_results=[dict(operation_idx=1,status='not_present',boxes=[])])
             def tap(**kwargs):
                 if kwargs['record']['id'] == 1 and flag is True:
@@ -61,8 +61,13 @@ class FullImageFlagTests(unittest.TestCase):
                  patch.object(pipeline,'evaluate_tap',side_effect=tap) as judge_tap:
                 sam.return_value.segment_operations.return_value={1:np.zeros((16,16),dtype=bool)}
                 pipeline.main()
-                actual=list(csv.DictReader((root/'out/metrics.csv').open(encoding='utf-8-sig')))
+                with (root/'out/metrics.csv').open(encoding='utf-8-sig') as handle:
+                    actual=list(csv.DictReader(handle))
                 self.assertEqual(judge_if.call_count,len(rows))
+                if grounding_error:
+                    self.assertEqual(actual[0]['mask_status'],'edited_grounding_error')
+                    self.assertEqual(actual[0]['status'],'partial')
+                    return
                 if flag is True:
                     self.assertEqual(actual[0]['ntc_status'],'no_non_target_region')
                     self.assertEqual(actual[0]['psnr'],'')
@@ -81,8 +86,8 @@ class FullImageFlagTests(unittest.TestCase):
     def test_forced_without_source_assets_and_with_different_aspect(self):
         self.run_fixture()
 
-    def test_legacy_tap_config(self):
-        self.run_fixture(legacy_config=True)
+    def test_grounding_exception_is_recorded_not_raised(self):
+        self.run_fixture(flag=False, grounding_error=True)
 
     def test_mixed_dataset_routes_only_unflagged_case(self):
         self.run_fixture(mixed=True)

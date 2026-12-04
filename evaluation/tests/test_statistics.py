@@ -21,14 +21,14 @@ class StatisticsTests(unittest.TestCase):
                  instruction_following_status="ok", instruction_following_yes=1,
                  instruction_following_total=2, instruction_following_score=0.5,
                  instruction_following_all_pass=False,
-                 edit_consistency_status="ok", edit_consistency_score=3,
-                 nonedit_status="ok", psnr=20, ssim=0.8),
+                 tap_status="ok", tap_score=3,
+                 ntc_status="ok", psnr=20, ssim=0.8),
             dict(id=2, mapping_id="b", status="partial",
                  instruction_following_status="ok", instruction_following_yes=8,
                  instruction_following_total=8, instruction_following_score=1,
                  instruction_following_all_pass=True,
-                 edit_consistency_status="error", edit_consistency_score=None,
-                 nonedit_status="no_nonedit_region", psnr=None, ssim=None),
+                 tap_status="error", tap_score=None,
+                 ntc_status="no_non_target_region", psnr=None, ssim=None),
         ]
 
     def report(self, rows=None):
@@ -44,15 +44,8 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(overall["valid_counts"]["PSNR"], 1)
         self.assertIsNone(report["groups"]["Medium"]["means"]["ISR"])
 
-    def test_paper_columns_match_historical_csv(self):
-        current = copy.deepcopy(self.rows)
-        for row in current:
-            row["tap_score"] = row.pop("edit_consistency_score")
-            row["tap_status"] = row.pop("edit_consistency_status")
-            row["ntc_status"] = row.pop("nonedit_status")
-
-        report = self.report(current)
-        self.assertEqual(report, self.report(self.rows))
+    def test_report_groups_and_metrics(self):
+        report = self.report()
         self.assertEqual(list(report["groups"]), ["Easy", "Medium", "Hard", "Extreme", "Overall"])
         self.assertIn("TAP", report["groups"]["Easy"]["means"])
 
@@ -85,7 +78,7 @@ class StatisticsTests(unittest.TestCase):
     def test_finite_mean_excludes_infinity_but_keeps_ssim(self):
         rows = copy.deepcopy(self.rows)
         rows[0]["psnr"] = math.inf
-        rows[1].update(nonedit_status="ok", psnr=30, ssim=0.6)
+        rows[1].update(ntc_status="ok", psnr=30, ssim=0.6)
         overall = self.report(rows)["groups"]["Overall"]
         self.assertEqual(overall["means"]["PSNR"], 30)
         self.assertEqual(overall["valid_counts"]["PSNR"], 1)
