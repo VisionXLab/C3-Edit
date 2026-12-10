@@ -5,10 +5,8 @@
   C³-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions
 </h1>
 
-<!-- TODO: Replace placeholder links once arXiv, Hugging Face, and Project Page are live -->
 [![Paper](https://img.shields.io/badge/arXiv-Coming%20Soon-b31b1b.svg)](#)
-[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset%20Coming%20Soon-yellow.svg)](#)
-[![Project Page](https://img.shields.io/badge/Project-Page%20Coming%20Soon-blue.svg)](#)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow.svg)](https://huggingface.co/datasets/VisionXLab/C3-Edit)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
 </div>
@@ -41,7 +39,7 @@ A training-free framework combining **Multi-Strategy Exploration**, **Verifiable
 
 - **Full Benchmark Metadata**: `data/c3_edit_bench.json` (1,300 tasks with instructions, atomic edit plans, and check questions) is included directly in this repository.
 - **Bundled 8-Case Demo (`data/demo/`)**: Includes 8 representative tasks (2 per difficulty tier: IDs `1, 3, 187, 189, 659, 693, 1016, 1017`, covering both localized edits with source masks and the full-image edit branch) so you can verify both the evaluation and agent pipelines right after cloning.
-- **Full Images & Source Masks**: The full 1,300 source images (`images/`) and source masks (`source_masks/`) will be hosted on Hugging Face (`VisionXLab/C3-Edit`, link coming soon). Download and place them under `data/images/` and `data/source_masks/` for full-benchmark evaluation.
+- **Full Images & Source Masks**: The full 1,300 source images (`images/`) and source masks (`source_masks/`) are available on [Hugging Face](https://huggingface.co/datasets/VisionXLab/C3-Edit). Download and place them under `data/images/` and `data/source_masks/` for full-benchmark evaluation.
 
 ## Quickstart
 
