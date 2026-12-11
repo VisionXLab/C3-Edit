@@ -101,11 +101,14 @@ Per-case trajectories are saved under `<output_dir>/<id>/` (default `outputs/c3e
 If you find our work useful in your research, please cite:
 
 ```bibtex
-@article{zhang2026c3edit,
-  title={C$^{3}$-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions},
-  author={Zhang, Peiyuan and Ren, Qiuwei and Li, Xueying and Wang, Yibo and Jin, Wenhui and Liu, Hongbo and Liu, Ningjing and Zhao, Xiangyu and Chen, Pengfei and Tian, Yu and Zhang, Shaofeng and Zhong, Zhihang and Yang, Xue},
-  journal={arXiv preprint arXiv:2612.16893},
-  year={2026}
+@misc{zhang2026c3editrethinkingcomplexinstructionguided,
+      title={C$^{3}$-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions},
+      author={Peiyuan Zhang and Qiuwei Ren and Xueying Li and Yibo Wang and Wenhui Jin and Hongbo Liu and Ningjing Liu and Xiangyu Zhao and Pengfei Chen and Yu Tian and Shaofeng Zhang and Zhihang Zhong and Xue Yang},
+      year={2026},
+      eprint={2612.16893},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.16893},
 }
 ```
 
