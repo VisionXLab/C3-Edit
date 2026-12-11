@@ -5,7 +5,7 @@
   C³-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions
 </h1>
 
-[![Paper](https://img.shields.io/badge/arXiv-Coming%20Soon-b31b1b.svg)](#)
+[![Paper](https://img.shields.io/badge/arXiv-2612.16893-b31b1b.svg)](https://arxiv.org/abs/2612.16893)
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow.svg)](https://huggingface.co/datasets/VisionXLab/C3-Edit)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
@@ -98,13 +98,14 @@ Per-case trajectories are saved under `<output_dir>/<id>/` (default `outputs/c3e
 
 ## Citation
 
-<!-- TODO: Replace with official arXiv / conference BibTeX once published -->
+If you find our work useful in your research, please cite:
+
 ```bibtex
-@article{c3edit2026,
-  title   = {C3-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions},
-  author  = {VisionXLab},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
-  year    = {2026}
+@article{zhang2026c3edit,
+  title={C$^{3}$-Edit: Rethinking Complex Instruction-Guided Image Editing across Scenes, Constraints, and Compositions},
+  author={Zhang, Peiyuan and Ren, Qiuwei and Li, Xueying and Wang, Yibo and Jin, Wenhui and Liu, Hongbo and Liu, Ningjing and Zhao, Xiangyu and Chen, Pengfei and Tian, Yu and Zhang, Shaofeng and Zhong, Zhihang and Yang, Xue},
+  journal={arXiv preprint arXiv:2612.16893},
+  year={2026}
 }
 ```
 
